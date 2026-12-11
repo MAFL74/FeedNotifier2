@@ -117,7 +117,7 @@ public partial class MainWindow : Window
 
     private void SettingsClick(object sender, RoutedEventArgs e)
     {
-        var dialog = new SettingsDialog(app.State.Language, app.State.Popups) { Owner = this };
+        var dialog = new SettingsDialog(app) { Owner = this };
         if (dialog.ShowDialog() == true && dialog.Result is { } selection)
             app.ApplySettings(selection);
     }

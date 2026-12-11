@@ -5,6 +5,8 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
 using static FeedNotifier2.Texts;
 
 namespace FeedNotifier2;
@@ -15,8 +17,7 @@ internal abstract class FormDialog : Window
     protected TextBlock Error { get; } = new()
     {
         TextWrapping = TextWrapping.Wrap,
-        Margin = new Thickness(0, 8, 0, 0),
-        Foreground = System.Windows.Media.Brushes.Firebrick
+        Margin = new Thickness(0, 8, 0, 0)
     };
 
     protected FormDialog(string title)
@@ -28,22 +29,26 @@ internal abstract class FormDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
         Style = (Style)Application.Current.FindResource(typeof(Window));
-        Content = Fields;
+        SetResourceReference(IconProperty, "ThemeIcon");
+        MaxHeight = SystemParameters.WorkArea.Height;
+        Content = new ScrollViewer { Content = Fields, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        Error.SetResourceReference(TextBlock.ForegroundProperty, "ErrorInk");
         Fields.Children.Add(new TextBlock { Text = title, FontSize = 22, FontWeight = FontWeights.SemiBold });
     }
 
     protected TextBox AddText(string label, string value)
     {
-        var box = new TextBox { Text = value };
+        var box = new TextBox { Text = value, Padding = new Thickness(8, 5, 8, 5), MinHeight = 32 };
         AddField(label, box);
         return box;
     }
 
-    protected void AddField(string title, Control input)
+    protected void AddField(string title, Control input, Panel? panel = null)
     {
-        Fields.Children.Add(new Label { Content = title, Target = input, Padding = new Thickness(0, 10, 0, 4) });
+        panel ??= Fields;
+        panel.Children.Add(new Label { Content = title, Target = input, Padding = new Thickness(0, 10, 0, 4) });
         AutomationProperties.SetName(input, title);
-        Fields.Children.Add(input);
+        panel.Children.Add(input);
     }
 
     protected CheckBox AddCheck(string text, bool isChecked)
@@ -153,9 +158,80 @@ internal sealed class SettingsDialog : FormDialog
     private NotificationWindow? preview;
     public SettingsSelection? Result { get; private set; }
 
-    public SettingsDialog(string language, PopupOptions options) : base(T("Settings"))
+    public SettingsDialog(App app) : base(T("Settings"))
     {
-        var languages = AddChoices(T("Language"), ["English", "Norsk"], language == "nb" ? 1 : 0);
+        var options = app.State.Popups;
+        var languages = AddChoices(T("Language"), ["English", "Norsk"], app.State.Language == "nb" ? 1 : 0);
+        var themeRow = new Grid();
+        themeRow.ColumnDefinitions.Add(new ColumnDefinition());
+        themeRow.ColumnDefinitions.Add(new ColumnDefinition());
+        var themeField = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+        themeRow.Children.Add(themeField);
+        var accentField = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
+        Grid.SetColumn(accentField, 1);
+        themeRow.Children.Add(accentField);
+        Fields.Children.Add(themeRow);
+
+        var themes = AddChoices(T("Theme"), [T("FollowSystem"), T("Light"), T("Dark")],
+            Math.Clamp((int)app.State.Theme, 0, 2), themeField);
+        themes.SelectionChanged += (_, _) =>
+        {
+            if (themes.SelectedIndex >= 0)
+                app.ApplyAppearance((AppearanceMode)themes.SelectedIndex, app.State.AccentColor);
+        };
+
+        var accentInput = new TextBox
+        {
+            Text = app.State.AccentColor ?? "",
+            MinHeight = 32,
+            Padding = new Thickness(8, 5, 8, 5),
+            MaxLength = 7,
+            ToolTip = T("AccentHint")
+        };
+        var reset = new Button { Content = T("Reset"), Margin = new Thickness(6, 0, 0, 0) };
+        AutomationProperties.SetName(reset, T("ResetAccent"));
+        var accentEntry = new DockPanel();
+        DockPanel.SetDock(reset, Dock.Right);
+        accentEntry.Children.Add(reset);
+        accentEntry.Children.Add(accentInput);
+        accentField.Children.Add(new Label
+        {
+            Content = T("AccentColor"), Target = accentInput, Padding = new Thickness(0, 10, 0, 4)
+        });
+        AutomationProperties.SetName(accentInput, T("AccentColor"));
+        accentField.Children.Add(accentEntry);
+
+        bool SaveAccent()
+        {
+            var input = accentInput.Text.Trim();
+            if (input.Length > 0 && Appearance.ParseAccent(input) is null)
+            {
+                Error.Text = T("InvalidAccent");
+                return false;
+            }
+            if (Error.Text == T("InvalidAccent"))
+                Error.Text = "";
+            var accent = input.Length > 0 ? input.ToUpperInvariant() : null;
+            accentInput.Text = accent ?? "";
+            app.ApplyAppearance(app.State.Theme, accent);
+            return true;
+        }
+
+        // Apply appearance independently of the other settings in this dialog.
+        accentInput.LostKeyboardFocus += (_, _) => SaveAccent();
+        accentInput.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter)
+                return;
+            SaveAccent();
+            e.Handled = true;
+        };
+        reset.Click += (_, _) =>
+        {
+            accentInput.Clear();
+            SaveAccent();
+        };
+
         var duration = AddText(T("NotificationSeconds"), options.Seconds.ToString(Texts.Current.Culture));
         var width = AddText(T("NotificationWidth"), options.Width.ToString(Texts.Current.Culture));
         var corner = AddChoices(T("NotificationPosition"),
@@ -194,13 +270,13 @@ internal sealed class SettingsDialog : FormDialog
         var test = new Button { Content = T("TestNotification") };
         test.Click += (_, _) =>
         {
-            if (ReadOptions() is { } settings)
+            if (SaveAccent() && ReadOptions() is { } settings)
                 ShowTest(settings);
         };
 
         AddButtons(() =>
         {
-            if (ReadOptions() is not { } settings)
+            if (!SaveAccent() || ReadOptions() is not { } settings)
                 return false;
             try
             {
@@ -216,9 +292,19 @@ internal sealed class SettingsDialog : FormDialog
             Result = new SettingsSelection(languages.SelectedIndex == 1 ? "nb" : "en", settings);
             return true;
         }, test);
+
+        var credit = new Hyperlink(new Run(T("OriginalCredit")));
+        credit.SetResourceReference(Hyperlink.ForegroundProperty, "AccentInk");
+        credit.Click += (_, _) => MainWindow.OpenLink("https://github.com/fogleman/FeedNotifier");
+        Fields.Children.Add(new TextBlock(credit)
+        {
+            Margin = new Thickness(0, 14, 0, 0),
+            TextWrapping = TextWrapping.Wrap,
+            FontSize = 12
+        });
     }
 
-    private ComboBox AddChoices(string label, string[] choices, int selectedIndex)
+    private ComboBox AddChoices(string label, string[] choices, int selectedIndex, Panel? panel = null)
     {
         var combo = new ComboBox
         {
@@ -227,7 +313,7 @@ internal sealed class SettingsDialog : FormDialog
             MinHeight = 32,
             Padding = new Thickness(7, 4, 7, 4)
         };
-        AddField(label, combo);
+        AddField(label, combo, panel);
         return combo;
     }
 

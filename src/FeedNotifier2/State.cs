@@ -13,7 +13,17 @@ internal sealed class AppState
     public List<Notification> History { get; set; } = [];
     public PopupOptions Popups { get; set; } = new();
     public string Language { get; set; } = "en";
+    public AppearanceMode Theme { get; set; }
+    public string? AccentColor { get; set; }
     public bool Paused { get; set; }
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter<AppearanceMode>))]
+internal enum AppearanceMode
+{
+    FollowSystem,
+    Light,
+    Dark
 }
 
 internal sealed class Subscription

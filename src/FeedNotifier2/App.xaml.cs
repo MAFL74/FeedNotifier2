@@ -20,6 +20,7 @@ public partial class App : Application
     private readonly CancellationTokenSource stopping = new();
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly SemaphoreSlim requests = new(6);
+    private readonly Appearance appearance;
     private readonly List<(Forms.ToolStripItem Item, string Key)> trayLabels = [];
     private StateStore store = null!;
     private MainWindow dashboard = null!;
@@ -27,6 +28,7 @@ public partial class App : Application
     private Forms.ToolStripMenuItem? pauseMenu;
     private Forms.ToolStripItem? checkMenu;
     private System.Drawing.Icon? trayIcon;
+    private string? trayIconName;
     private Mutex? instance;
     private EventWaitHandle? activation;
     private RegisteredWaitHandle? activationWait;
@@ -34,6 +36,9 @@ public partial class App : Application
     private LocalizedMessage? saveError;
     internal AppState State { get; private set; } = new();
     internal bool Exiting { get; private set; }
+    internal Forms.ContextMenuStrip? TrayMenu => tray?.ContextMenuStrip;
+
+    public App() => appearance = new Appearance(this);
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -64,9 +69,11 @@ public partial class App : Application
         }
 
         Texts.Current.SetLanguage(State.Language);
+        appearance.Apply();
         dashboard = new MainWindow(this);
         MainWindow = dashboard;
         CreateTray();
+        appearance.ApplyTray(TrayMenu);
         activationWait = ThreadPool.RegisterWaitForSingleObject(activation, (_, _) =>
             Dispatcher.BeginInvoke(ShowDashboard), null, Timeout.Infinite, executeOnlyOnce: false);
         Refresh();
@@ -74,6 +81,8 @@ public partial class App : Application
             ShowDashboard();
         timer.Tick += (_, _) =>
         {
+            if (State.Theme == AppearanceMode.FollowSystem)
+                appearance.Apply();
             if (saveError is not null)
                 Save();
             CheckFeeds();
@@ -84,9 +93,6 @@ public partial class App : Application
 
     private void CreateTray()
     {
-        using var stream = GetResourceStream(new Uri("FeedNotifier.ico", UriKind.Relative))!.Stream;
-        using var icon = new System.Drawing.Icon(stream);
-        trayIcon = (System.Drawing.Icon)icon.Clone();
         var menu = new Forms.ContextMenuStrip();
         AddMenuItem(menu, "TrayAddFeed", () =>
         {
@@ -101,12 +107,25 @@ public partial class App : Application
         menu.Items.Add(pauseMenu);
         menu.Items.Add(new Forms.ToolStripSeparator());
         AddMenuItem(menu, "Exit", () => Shutdown());
-        tray = new Forms.NotifyIcon { Icon = trayIcon, Text = "Feed Notifier 2", ContextMenuStrip = menu, Visible = true };
+        tray = new Forms.NotifyIcon { Text = "Feed Notifier 2", ContextMenuStrip = menu, Visible = true };
         tray.MouseClick += (_, args) =>
         {
             if (args.Button == Forms.MouseButtons.Left)
                 OnUi(ShowHistory);
         };
+    }
+
+    internal void SetTrayIcon(string iconName)
+    {
+        if (tray is null || trayIconName == iconName)
+            return;
+        using var stream = GetResourceStream(new Uri(iconName, UriKind.Relative))!.Stream;
+        using var icon = new System.Drawing.Icon(stream, Forms.SystemInformation.SmallIconSize);
+        var previous = trayIcon;
+        trayIcon = (System.Drawing.Icon)icon.Clone();
+        tray.Icon = trayIcon;
+        trayIconName = iconName;
+        previous?.Dispose();
     }
 
     private Forms.ToolStripItem AddMenuItem(Forms.ContextMenuStrip menu, string key, Action action)
@@ -278,6 +297,16 @@ public partial class App : Application
         foreach (var (item, key) in trayLabels)
             item.Text = T(key);
         popup?.ApplyOptions(selection.Popups);
+        Save();
+    }
+
+    internal void ApplyAppearance(AppearanceMode theme, string? accentColor)
+    {
+        if (State.Theme == theme && State.AccentColor == accentColor)
+            return;
+        State.Theme = theme;
+        State.AccentColor = accentColor;
+        appearance.Apply();
         Save();
     }
 

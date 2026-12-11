@@ -98,4 +98,14 @@
   <data name="Active" xml:space="preserve"><value>Aktiv</value></data>
   <data name="ConfirmRemove" xml:space="preserve"><value>Fjern</value></data>
   <data name="TestWindow" xml:space="preserve"><value>Feed Notifier 2 – testvarsel</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="FollowSystem" xml:space="preserve"><value>Følg systemet</value></data>
+  <data name="Light" xml:space="preserve"><value>Lyst</value></data>
+  <data name="Dark" xml:space="preserve"><value>Mørkt</value></data>
+  <data name="AccentColor" xml:space="preserve"><value>Aksentfarge</value></data>
+  <data name="AccentHint" xml:space="preserve"><value>Skriv inn #RRGGBB eller la feltet stå tomt for standardfargen.</value></data>
+  <data name="Reset" xml:space="preserve"><value>Nullstill</value></data>
+  <data name="ResetAccent" xml:space="preserve"><value>Nullstill aksentfargen</value></data>
+  <data name="InvalidAccent" xml:space="preserve"><value>Skriv inn en farge som #11665B, eller la feltet stå tomt.</value></data>
+  <data name="OriginalCredit" xml:space="preserve"><value>Opprinnelig Feed Notifier av Michael Fogleman</value></data>
 </root>

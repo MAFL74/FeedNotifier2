@@ -16,7 +16,13 @@ Use the arrows in a notification to browse recent items and select **Open** to r
 
 Under **Settings**, choose the notification position, width, duration, sound, and **Always on top**. **Test notification** previews the current choices before saving. English is the default. To switch to Norwegian, select **Settings → Language → Norsk** and save.
 
+**Theme** defaults to **Follow system**, which uses the current Windows app theme. You can also choose **Light** or **Dark**. Enter a hex value such as `#11665B` under **Accent color** or use **Reset** to restore the default. Appearance changes are applied and saved automatically.
+
 Subscriptions, settings, and the latest 200 notifications are kept in `%LOCALAPPDATA%\FeedNotifier2\state.json`. The uninstaller leaves that file in place. Enable **Start in the system tray when I sign in** under Settings for background startup.
+
+## Credits and licensing
+
+Michael Fogleman created the [original Feed Notifier](https://github.com/fogleman/FeedNotifier). The original project's [BSD 3-Clause license](licenses/FeedNotifier-original-BSD-3-Clause.txt) is included for reference. Feed Notifier 2 is a separate implementation with its own code and icon. The upstream license applies to the original project. Feed Notifier 2 has no separate source license declared.
 
 ## Build
 
