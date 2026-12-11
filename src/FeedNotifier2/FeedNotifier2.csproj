@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <Version>0.2.0</Version>
+    <AssemblyName>FeedNotifier2</AssemblyName>
+    <ApplicationIcon>FeedNotifier.ico</ApplicationIcon>
+    <Product>Feed Notifier 2</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="FeedNotifier.ico" />
+  </ItemGroup>
+</Project>

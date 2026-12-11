@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="NotificationSeconds" xml:space="preserve"><value>Show notification for (seconds)</value></data>
+  <data name="NotificationWidth" xml:space="preserve"><value>Notification width</value></data>
+  <data name="NotificationPosition" xml:space="preserve"><value>Notification position</value></data>
+  <data name="BottomRight" xml:space="preserve"><value>Bottom right</value></data>
+  <data name="BottomLeft" xml:space="preserve"><value>Bottom left</value></data>
+  <data name="TopRight" xml:space="preserve"><value>Top right</value></data>
+  <data name="TopLeft" xml:space="preserve"><value>Top left</value></data>
+  <data name="AlwaysOnTop" xml:space="preserve"><value>Always on top</value></data>
+  <data name="AlwaysOnTopTip" xml:space="preserve"><value>Keep notifications above other windows.</value></data>
+  <data name="PlaySound" xml:space="preserve"><value>Play a sound for new items</value></data>
+  <data name="WindowsStartup" xml:space="preserve"><value>Start in the system tray when I sign in</value></data>
+  <data name="TestNotification" xml:space="preserve"><value>Test notification</value></data>
+  <data name="TestTitle" xml:space="preserve"><value>Your notifications are working</value></data>
+  <data name="TestSummary" xml:space="preserve"><value>New items from your feeds will appear here.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="DurationRange" xml:space="preserve"><value>Choose a duration between 2 and 120 seconds.</value></data>
+  <data name="WidthRange" xml:space="preserve"><value>Choose a width between 310 and 620.</value></data>
+  <data name="StartupError" xml:space="preserve"><value>Could not change Windows startup. {0}</value></data>
+  <data name="Feeds" xml:space="preserve"><value>Feeds</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="CheckNow" xml:space="preserve"><value>Check now</value></data>
+  <data name="AddFeedButton" xml:space="preserve"><value>+ Add feed</value></data>
+  <data name="AddFeed" xml:space="preserve"><value>Add feed</value></data>
+  <data name="EditFeed" xml:space="preserve"><value>Edit feed</value></data>
+  <data name="FeedUrl" xml:space="preserve"><value>RSS or Atom URL</value></data>
+  <data name="DisplayName" xml:space="preserve"><value>Display name (optional)</value></data>
+  <data name="CheckInterval" xml:space="preserve"><value>Check every (minutes)</value></data>
+  <data name="IncludeKeywords" xml:space="preserve"><value>Include keywords (comma-separated)</value></data>
+  <data name="ExcludeKeywords" xml:space="preserve"><value>Exclude keywords (comma-separated)</value></data>
+  <data name="InvalidUrl" xml:space="preserve"><value>Enter a valid URL starting with https:// or http://.</value></data>
+  <data name="AlreadyAdded" xml:space="preserve"><value>This feed is already in the list.</value></data>
+  <data name="IntervalRange" xml:space="preserve"><value>Choose an interval between 1 and 10,080 minutes.</value></data>
+  <data name="Feed" xml:space="preserve"><value>Feed</value></data>
+  <data name="Url" xml:space="preserve"><value>URL</value></data>
+  <data name="Interval" xml:space="preserve"><value>Interval</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="FeedList" xml:space="preserve"><value>Feed list</value></data>
+  <data name="FirstFeed" xml:space="preserve"><value>Add your first feed</value></data>
+  <data name="FirstFeedHint" xml:space="preserve"><value>All you need is the URL of an RSS or Atom feed.</value></data>
+  <data name="NotificationList" xml:space="preserve"><value>Notification list</value></data>
+  <data name="Title" xml:space="preserve"><value>Title</value></data>
+  <data name="Received" xml:space="preserve"><value>Received</value></data>
+  <data name="NoNewItems" xml:space="preserve"><value>No new items yet</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="OpenItem" xml:space="preserve"><value>Open item</value></data>
+  <data name="UpdatesPaused" xml:space="preserve"><value>Updates paused</value></data>
+  <data name="ActiveFeed" xml:space="preserve"><value>1 active feed</value></data>
+  <data name="ActiveFeeds" xml:space="preserve"><value>{0} active feeds</value></data>
+  <data name="Resume" xml:space="preserve"><value>Resume checking</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pause checking</value></data>
+  <data name="Enable" xml:space="preserve"><value>Enable</value></data>
+  <data name="Disable" xml:space="preserve"><value>Disable</value></data>
+  <data name="LastChecked" xml:space="preserve"><value>Last checked {0:g}</value></data>
+  <data name="CloseToTray" xml:space="preserve"><value>Close the window to keep running in the system tray.</value></data>
+  <data name="RemovePrompt" xml:space="preserve"><value>Remove “{0}”?</value></data>
+  <data name="BrowserError" xml:space="preserve"><value>Could not open the browser</value></data>
+  <data name="NotificationWindow" xml:space="preserve"><value>Feed Notifier 2 – notification</value></data>
+  <data name="CloseNotification" xml:space="preserve"><value>Close notification</value></data>
+  <data name="NewerItem" xml:space="preserve"><value>Newer item</value></data>
+  <data name="OlderItem" xml:space="preserve"><value>Older item</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Now" xml:space="preserve"><value>Now</value></data>
+  <data name="MinutesAgo" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="HoursAgo" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="OneDayAgo" xml:space="preserve"><value>1 day ago</value></data>
+  <data name="DaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Untitled" xml:space="preserve"><value>Untitled</value></data>
+  <data name="TrayAddFeed" xml:space="preserve"><value>Add feed …</value></data>
+  <data name="TraySettings" xml:space="preserve"><value>Feeds and settings</value></data>
+  <data name="LatestNotifications" xml:space="preserve"><value>Latest notifications</value></data>
+  <data name="Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="TrayPaused" xml:space="preserve"><value>Feed Notifier 2 (paused)</value></data>
+  <data name="LoadSettingsError" xml:space="preserve"><value>Could not open settings in {0}.</value></data>
+  <data name="SaveSettingsError" xml:space="preserve"><value>Could not save settings. {0}</value></data>
+  <data name="InvalidFeedUrl" xml:space="preserve"><value>Invalid feed URL.</value></data>
+  <data name="NoXml" xml:space="preserve"><value>The feed contains no XML data.</value></data>
+  <data name="UnsupportedFeed" xml:space="preserve"><value>The URL must point directly to an RSS or Atom feed.</value></data>
+  <data name="RequestTimedOut" xml:space="preserve"><value>The feed did not respond within 20 seconds.</value></data>
+  <data name="InvalidXml" xml:space="preserve"><value>The feed returned invalid XML.</value></data>
+  <data name="HttpError" xml:space="preserve"><value>The feed returned HTTP {0}.</value></data>
+  <data name="FeedReadError" xml:space="preserve"><value>Could not read the feed. {0}</value></data>
+  <data name="EveryMinute" xml:space="preserve"><value>Every minute</value></data>
+  <data name="EveryMinutes" xml:space="preserve"><value>Every {0} min</value></data>
+  <data name="Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Checking" xml:space="preserve"><value>Checking …</value></data>
+  <data name="Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Waiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="ConfirmRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="TestWindow" xml:space="preserve"><value>Feed Notifier 2 – test notification</value></data>
+</root>
