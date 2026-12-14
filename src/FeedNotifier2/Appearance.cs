@@ -58,6 +58,7 @@ internal sealed class Appearance(App app)
         Set("AccentStroke", accentStroke);
         Set("OnAccent", onAccent);
         Set("ErrorInk", dark ? Rgb(0xDDE4EE) : Rgb(0xA01F28));
+        Set("ReadInk", dark ? Rgb(0x96DCAA) : Rgb(0x196B36));
 
         // Keep Fluent's checked states in the same palette as the app buttons.
         foreach (var suffix in new[] { "Checked", "CheckedPointerOver", "CheckedPressed" })
@@ -70,7 +71,7 @@ internal sealed class Appearance(App app)
 
         if (themeChanged)
         {
-            var address = new Uri($"pack://application:,,,/{IconName}", UriKind.Absolute);
+            var address = new Uri($"pack://application:,,,/FeedNotifier2;component/{IconName}", UriKind.Absolute);
             app.Resources["ThemeIcon"] = BitmapFrame.Create(address);
         }
         ApplyTray(app.TrayMenu);

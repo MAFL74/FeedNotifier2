@@ -5,10 +5,14 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
-    <Version>0.3.2</Version>
+    <Version>0.4.6</Version>
     <AssemblyName>FeedNotifier2</AssemblyName>
     <ApplicationIcon>FeedNotifier.ico</ApplicationIcon>
-    <Product>Feed Notifier 2</Product>
+    <Product>Simple RSS Lite</Product>
+    <AssemblyTitle>Simple RSS Lite</AssemblyTitle>
+    <Company>Mads Falch Larsen</Company>
+    <Description>Simple RSS Lite</Description>
+    <Copyright>Copyright © 2026 Mads Falch Larsen</Copyright>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="FeedNotifier.ico" />

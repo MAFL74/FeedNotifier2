@@ -4,34 +4,55 @@
         xmlns:local="clr-namespace:FeedNotifier2"
         Title="{Binding [NotificationWindow], Source={x:Static local:Texts.Current}}" WindowStyle="None" ResizeMode="NoResize"
         ShowActivated="False" ShowInTaskbar="False" AllowsTransparency="True"
-        Style="{StaticResource {x:Type Window}}" Background="Transparent" SizeToContent="Height">
-    <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource AccentInk}" BorderThickness="1" CornerRadius="10" Padding="15">
-        <StackPanel>
-            <DockPanel Margin="0,0,0,8">
-                <Button Content="×" AutomationProperties.Name="{Binding [CloseNotification], Source={x:Static local:Texts.Current}}" DockPanel.Dock="Right"
-                        MinHeight="25" Width="28" Padding="0" Click="CloseClick"/>
-                <Image Source="{DynamicResource ThemeIcon}" Width="19" Height="19" Margin="0,0,7,0" DockPanel.Dock="Left"
-                       RenderOptions.BitmapScalingMode="HighQuality"/>
-                <TextBlock x:Name="SourceName" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                           Foreground="{DynamicResource AccentInk}" FontWeight="SemiBold" Margin="0,0,8,0"/>
-            </DockPanel>
-            <TextBlock x:Name="Headline" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"
-                       MaxHeight="74" TextTrimming="CharacterEllipsis"/>
-            <TextBlock x:Name="Metadata" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,5,0,0"
-                       TextTrimming="CharacterEllipsis"/>
-            <TextBlock x:Name="Summary" TextWrapping="Wrap" MaxHeight="63" TextTrimming="CharacterEllipsis"
-                       Foreground="{DynamicResource Muted}" Margin="0,8,0,0"/>
-            <DockPanel Margin="0,12,0,0">
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        Style="{StaticResource {x:Type Window}}" Background="Transparent">
+    <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource AccentInk}" BorderThickness="1" CornerRadius="10" Padding="14">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,9">
+                <Button Content="×" AutomationProperties.Name="{Binding [CloseNotification], Source={x:Static local:Texts.Current}}"
+                        DockPanel.Dock="Right" MinHeight="26" Width="28" Padding="0" Click="CloseClick"/>
+                <StackPanel x:Name="Navigation" DockPanel.Dock="Right" Orientation="Horizontal" Margin="5,0,9,0">
                     <Button x:Name="Newer" Content="‹" AutomationProperties.Name="{Binding [NewerItem], Source={x:Static local:Texts.Current}}"
-                            Width="30" Padding="0" Click="NewerClick"/>
-                    <TextBlock x:Name="Count" VerticalAlignment="Center" Margin="7,0" Foreground="{DynamicResource Muted}"/>
+                            MinHeight="26" Width="28" Padding="0" Click="NewerClick"/>
+                    <TextBlock x:Name="Count" VerticalAlignment="Center" Margin="6,0" Foreground="{DynamicResource Muted}"/>
                     <Button x:Name="Older" Content="›" AutomationProperties.Name="{Binding [OlderItem], Source={x:Static local:Texts.Current}}"
-                            Width="30" Padding="0" Click="OlderClick"/>
+                            MinHeight="26" Width="28" Padding="0" Click="OlderClick"/>
                 </StackPanel>
-                <Button x:Name="OpenArticle" Content="{Binding [Open], Source={x:Static local:Texts.Current}}" HorizontalAlignment="Left"
-                        Style="{StaticResource PrimaryButton}" Click="OpenClick"/>
+                <local:WebsiteIcon x:Name="SourceIcon" Width="19" Height="19" Margin="0,0,7,0" DockPanel.Dock="Left"/>
+                <TextBlock x:Name="SourceName" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource AccentInk}" FontWeight="SemiBold"/>
             </DockPanel>
-        </StackPanel>
+            <TextBlock x:Name="RecapLabel" Grid.Row="1" Text="{Binding [WhileAway], Source={x:Static local:Texts.Current}}"
+                       Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,6" Visibility="Collapsed"/>
+            <TextBlock x:Name="EmptyMessage" Grid.Row="2" Text="{Binding [NoNewArticles], Source={x:Static local:Texts.Current}}"
+                       Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Visibility="Collapsed"/>
+            <ScrollViewer x:Name="ArticleScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Button x:Name="Article" Click="ArticleClick" Padding="0">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="Transparent">
+                                <ContentPresenter/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <DockPanel>
+                        <local:ArticleThumbnail x:Name="Thumbnail" Width="100" Height="86" Stretch="Uniform"
+                                                DockPanel.Dock="Left" Margin="0,0,11,0" VerticalAlignment="Top"/>
+                        <StackPanel>
+                            <TextBlock x:Name="Headline" Foreground="{DynamicResource Ink}" FontSize="18" FontWeight="SemiBold"
+                                       TextWrapping="Wrap"/>
+                            <TextBlock x:Name="Metadata" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,5,0,0"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="Summary" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource Muted}" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+            </ScrollViewer>
+        </Grid>
     </Border>
 </Window>

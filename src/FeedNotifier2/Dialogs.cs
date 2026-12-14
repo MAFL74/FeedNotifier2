@@ -5,8 +5,9 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Documents;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using static FeedNotifier2.Texts;
 
 namespace FeedNotifier2;
@@ -36,10 +37,10 @@ internal abstract class FormDialog : Window
         Fields.Children.Add(new TextBlock { Text = title, FontSize = 22, FontWeight = FontWeights.SemiBold });
     }
 
-    protected TextBox AddText(string label, string value)
+    protected TextBox AddText(string label, string value, Panel? panel = null)
     {
         var box = new TextBox { Text = value, Padding = new Thickness(8, 5, 8, 5), MinHeight = 32 };
-        AddField(label, box);
+        AddField(label, box, panel);
         return box;
     }
 
@@ -132,6 +133,8 @@ internal sealed class FeedDialog : FormDialog
                 Url = address.AbsoluteUri,
                 Name = name.Text.Trim(),
                 DiscoveredName = sameUrl ? original!.DiscoveredName : "",
+                Website = sameUrl ? original!.Website : null,
+                PublisherMetadataLoaded = sameUrl && original!.PublisherMetadataLoaded,
                 Minutes = minutes,
                 Enabled = original?.Enabled ?? true,
                 Include = NormalizeTerms(include.Text),
@@ -151,7 +154,7 @@ internal sealed class FeedDialog : FormDialog
         string.Join(", ", value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
 }
 
-internal sealed record SettingsSelection(string Language, PopupOptions Popups);
+internal sealed record SettingsSelection(string Language, PopupOptions Popups, int HistoryLimit);
 
 internal sealed class SettingsDialog : FormDialog
 {
@@ -233,12 +236,39 @@ internal sealed class SettingsDialog : FormDialog
         };
 
         var duration = AddText(T("NotificationSeconds"), options.Seconds.ToString(Texts.Current.Culture));
-        var width = AddText(T("NotificationWidth"), options.Width.ToString(Texts.Current.Culture));
+        var resume = AddText(T("ResumeSeconds"), options.ResumeSeconds.ToString(Texts.Current.Culture));
+        var sizeRow = new Grid();
+        sizeRow.ColumnDefinitions.Add(new ColumnDefinition());
+        sizeRow.ColumnDefinitions.Add(new ColumnDefinition());
+        var widthField = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+        var heightField = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
+        Grid.SetColumn(heightField, 1);
+        sizeRow.Children.Add(widthField);
+        sizeRow.Children.Add(heightField);
+        Fields.Children.Add(sizeRow);
+        var width = AddText(T("NotificationWidth"), options.Width.ToString(Texts.Current.Culture), widthField);
+        var height = AddText(T("NotificationHeight"), options.Height.ToString(Texts.Current.Culture), heightField);
+        var fonts = Fonts.SystemFontFamilies.Select(font => font.Source)
+            .Append(PopupOptions.DefaultFontFamily).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Order(StringComparer.CurrentCultureIgnoreCase).ToArray();
+        var fontIndex = Array.FindIndex(fonts, font => string.Equals(font, options.FontFamily, StringComparison.OrdinalIgnoreCase));
+        var fontFamily = AddChoices(T("ArticleFont"), fonts,
+            fontIndex >= 0 ? fontIndex : Array.IndexOf(fonts, PopupOptions.DefaultFontFamily));
+        var fontSizes = new UniformGrid { Columns = 2 };
+        var headlineField = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+        var bodyField = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
+        fontSizes.Children.Add(headlineField);
+        fontSizes.Children.Add(bodyField);
+        Fields.Children.Add(fontSizes);
+        var headlineSize = AddText(T("HeadlineSize"), options.ArticleHeadlineSize.ToString(Texts.Current.Culture), headlineField);
+        var bodySize = AddText(T("BodySize"), options.ArticleBodySize.ToString(Texts.Current.Culture), bodyField);
+        var limit = AddText(T("HistoryLimit"), app.State.HistoryLimit.ToString(Texts.Current.Culture));
         var corner = AddChoices(T("NotificationPosition"),
             [T("BottomRight"), T("BottomLeft"), T("TopRight"), T("TopLeft")], Math.Clamp(options.Corner, 0, 3));
         var alwaysOnTop = AddCheck(T("AlwaysOnTop"), options.AlwaysOnTop);
         alwaysOnTop.ToolTip = T("AlwaysOnTopTip");
         var sound = AddCheck(T("PlaySound"), options.Sound);
+        var showImages = AddCheck(T("ShowImages"), options.ShowImages);
         var currentStartup = App.StartsWithWindows;
         var startup = AddCheck(T("WindowsStartup"), currentStartup);
 
@@ -257,13 +287,43 @@ internal sealed class SettingsDialog : FormDialog
                 width.Focus();
                 return null;
             }
+            if (!ReadRange(height, 160, 480, out var popupHeight))
+            {
+                Error.Text = T("HeightRange");
+                height.Focus();
+                return null;
+            }
+            if (!ReadRange(resume, 2, 120, out var resumeSeconds))
+            {
+                Error.Text = T("DurationRange");
+                resume.Focus();
+                return null;
+            }
+            if (!ReadRange(headlineSize, PopupOptions.MinFontSize, PopupOptions.MaxHeadlineSize, out var headline))
+            {
+                Error.Text = T("FontSizeRange", T("HeadlineSize"), PopupOptions.MinFontSize, PopupOptions.MaxHeadlineSize);
+                headlineSize.Focus();
+                return null;
+            }
+            if (!ReadRange(bodySize, PopupOptions.MinFontSize, PopupOptions.MaxBodySize, out var body))
+            {
+                Error.Text = T("FontSizeRange", T("BodySize"), PopupOptions.MinFontSize, PopupOptions.MaxBodySize);
+                bodySize.Focus();
+                return null;
+            }
             return new PopupOptions
             {
                 Seconds = seconds,
                 Width = pixels,
+                Height = popupHeight,
                 Corner = corner.SelectedIndex,
                 AlwaysOnTop = alwaysOnTop.IsChecked == true,
-                Sound = sound.IsChecked == true
+                Sound = sound.IsChecked == true,
+                ShowImages = showImages.IsChecked == true,
+                ResumeSeconds = resumeSeconds,
+                FontFamily = (string)fontFamily.SelectedItem,
+                HeadlineSize = headline,
+                BodySize = body
             };
         }
 
@@ -278,10 +338,16 @@ internal sealed class SettingsDialog : FormDialog
         {
             if (!SaveAccent() || ReadOptions() is not { } settings)
                 return false;
+            if (!ReadRange(limit, 1, 2000, out var historyLimit))
+            {
+                Error.Text = T("HistoryLimitRange");
+                limit.Focus();
+                return false;
+            }
             try
             {
                 var enabled = startup.IsChecked == true;
-                if (enabled != currentStartup)
+                if (enabled || enabled != currentStartup)
                     App.SetWindowsStartup(enabled);
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.IO.IOException or System.Security.SecurityException)
@@ -289,19 +355,26 @@ internal sealed class SettingsDialog : FormDialog
                 Error.Text = T("StartupError", ex.Message);
                 return false;
             }
-            Result = new SettingsSelection(languages.SelectedIndex == 1 ? "nb" : "en", settings);
+            Result = new SettingsSelection(languages.SelectedIndex == 1 ? "nb" : "en", settings, historyLimit);
             return true;
         }, test);
 
-        var credit = new Hyperlink(new Run(T("OriginalCredit")));
-        credit.SetResourceReference(Hyperlink.ForegroundProperty, "AccentInk");
-        credit.Click += (_, _) => MainWindow.OpenLink("https://github.com/fogleman/FeedNotifier");
-        Fields.Children.Add(new TextBlock(credit)
+        var copyright = new TextBlock
         {
+            Text = "© 2026 Mads Falch Larsen",
             Margin = new Thickness(0, 14, 0, 0),
-            TextWrapping = TextWrapping.Wrap,
             FontSize = 12
-        });
+        };
+        copyright.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+        Fields.Children.Add(copyright);
+        var build = new TextBlock
+        {
+            Text = T("VersionAndBuild", BuildInfo.Version, BuildInfo.Id),
+            Margin = new Thickness(0, 4, 0, 0),
+            FontSize = 12
+        };
+        build.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+        Fields.Children.Add(build);
     }
 
     private ComboBox AddChoices(string label, string[] choices, int selectedIndex, Panel? panel = null)
@@ -324,7 +397,7 @@ internal sealed class SettingsDialog : FormDialog
         var item = new FeedItem("", T("TestTitle"), null, "", T("TestSummary"), now);
         preview = new NotificationWindow(options) { Owner = this, Title = T("TestWindow") };
         preview.Closed += (_, _) => preview = null;
-        preview.Update([new Notification(Guid.Empty, T("TestNotification"), item, now)], keepOpen: false);
+        preview.Update([new Notification(Guid.Empty, T("TestNotification"), item, now)]);
         preview.Show();
         if (options.Sound)
             System.Media.SystemSounds.Asterisk.Play();

@@ -8,6 +8,7 @@
   <data name="Language" xml:space="preserve"><value>Språk</value></data>
   <data name="NotificationSeconds" xml:space="preserve"><value>Vis varsel i (sekunder)</value></data>
   <data name="NotificationWidth" xml:space="preserve"><value>Varselbredde</value></data>
+  <data name="NotificationHeight" xml:space="preserve"><value>Varselhøyde</value></data>
   <data name="NotificationPosition" xml:space="preserve"><value>Plassering av varsel</value></data>
   <data name="BottomRight" xml:space="preserve"><value>Nede til høyre</value></data>
   <data name="BottomLeft" xml:space="preserve"><value>Nede til venstre</value></data>
@@ -16,7 +17,7 @@
   <data name="AlwaysOnTop" xml:space="preserve"><value>Alltid øverst</value></data>
   <data name="AlwaysOnTopTip" xml:space="preserve"><value>Vis varsler over andre vinduer.</value></data>
   <data name="PlaySound" xml:space="preserve"><value>Spill en lyd ved nye innlegg</value></data>
-  <data name="WindowsStartup" xml:space="preserve"><value>Start i systemfeltet når jeg logger på</value></data>
+  <data name="WindowsStartup" xml:space="preserve"><value>Start med Windows</value></data>
   <data name="TestNotification" xml:space="preserve"><value>Test varsel</value></data>
   <data name="TestTitle" xml:space="preserve"><value>Varslene dine virker</value></data>
   <data name="TestSummary" xml:space="preserve"><value>Nye innlegg fra kildene dine vises her.</value></data>
@@ -24,6 +25,7 @@
   <data name="Save" xml:space="preserve"><value>Lagre</value></data>
   <data name="DurationRange" xml:space="preserve"><value>Velg en varighet mellom 2 og 120 sekunder.</value></data>
   <data name="WidthRange" xml:space="preserve"><value>Velg en bredde mellom 310 og 620.</value></data>
+  <data name="HeightRange" xml:space="preserve"><value>Velg en høyde mellom 160 og 480.</value></data>
   <data name="StartupError" xml:space="preserve"><value>Kunne ikke endre oppstart med Windows. {0}</value></data>
   <data name="Feeds" xml:space="preserve"><value>Kilder</value></data>
   <data name="Notifications" xml:space="preserve"><value>Varsler</value></data>
@@ -64,7 +66,7 @@
   <data name="CloseToTray" xml:space="preserve"><value>Lukk vinduet for å fortsette i systemfeltet.</value></data>
   <data name="RemovePrompt" xml:space="preserve"><value>Fjerne «{0}»?</value></data>
   <data name="BrowserError" xml:space="preserve"><value>Kunne ikke åpne nettleseren</value></data>
-  <data name="NotificationWindow" xml:space="preserve"><value>Feed Notifier 2 – varsel</value></data>
+  <data name="NotificationWindow" xml:space="preserve"><value>Simple RSS Lite – varsel</value></data>
   <data name="CloseNotification" xml:space="preserve"><value>Lukk varsel</value></data>
   <data name="NewerItem" xml:space="preserve"><value>Nyere innlegg</value></data>
   <data name="OlderItem" xml:space="preserve"><value>Eldre innlegg</value></data>
@@ -79,7 +81,7 @@
   <data name="TraySettings" xml:space="preserve"><value>Kilder og innstillinger</value></data>
   <data name="LatestNotifications" xml:space="preserve"><value>Siste varsler</value></data>
   <data name="Exit" xml:space="preserve"><value>Avslutt</value></data>
-  <data name="TrayPaused" xml:space="preserve"><value>Feed Notifier 2 (på pause)</value></data>
+  <data name="TrayPaused" xml:space="preserve"><value>Simple RSS Lite (på pause)</value></data>
   <data name="LoadSettingsError" xml:space="preserve"><value>Kunne ikke åpne innstillingene i {0}.</value></data>
   <data name="SaveSettingsError" xml:space="preserve"><value>Kunne ikke lagre innstillingene. {0}</value></data>
   <data name="InvalidFeedUrl" xml:space="preserve"><value>Ugyldig kildeadresse.</value></data>
@@ -97,7 +99,7 @@
   <data name="Waiting" xml:space="preserve"><value>Venter</value></data>
   <data name="Active" xml:space="preserve"><value>Aktiv</value></data>
   <data name="ConfirmRemove" xml:space="preserve"><value>Fjern</value></data>
-  <data name="TestWindow" xml:space="preserve"><value>Feed Notifier 2 – testvarsel</value></data>
+  <data name="TestWindow" xml:space="preserve"><value>Simple RSS Lite – testvarsel</value></data>
   <data name="Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="FollowSystem" xml:space="preserve"><value>Følg systemet</value></data>
   <data name="Light" xml:space="preserve"><value>Lyst</value></data>
@@ -107,5 +109,26 @@
   <data name="Reset" xml:space="preserve"><value>Nullstill</value></data>
   <data name="ResetAccent" xml:space="preserve"><value>Nullstill aksentfargen</value></data>
   <data name="InvalidAccent" xml:space="preserve"><value>Skriv inn en farge som #11665B, eller la feltet stå tomt.</value></data>
-  <data name="OriginalCredit" xml:space="preserve"><value>Opprinnelig Feed Notifier av Michael Fogleman</value></data>
+  <data name="VersionAndBuild" xml:space="preserve"><value>Versjon {0} · Bygg {1}</value></data>
+  <data name="ResumeSeconds" xml:space="preserve"><value>Vis hvert oppsamlingsvarsel i (sekunder)</value></data>
+  <data name="HistoryLimit" xml:space="preserve"><value>Maks antall lagrede saker</value></data>
+  <data name="HistoryLimitRange" xml:space="preserve"><value>Velg en grense mellom 1 og 2000 saker.</value></data>
+  <data name="ShowImages" xml:space="preserve"><value>Vis artikkelbilder når de finnes</value></data>
+  <data name="WhileAway" xml:space="preserve"><value>Mens du var borte</value></data>
+  <data name="LatestNews" xml:space="preserve"><value>Siste nyheter</value></data>
+  <data name="ClearAll" xml:space="preserve"><value>Fjern alle</value></data>
+  <data name="ClearHistoryPrompt" xml:space="preserve"><value>Fjerne alle lagrede saker og miniatyrbilder? Kildene og innstillingene beholdes.</value></data>
+  <data name="UnreadCount" xml:space="preserve"><value>Ulest ({0})</value></data>
+  <data name="MarkArticleRead" xml:space="preserve"><value>Marker som lest</value></data>
+  <data name="MarkArticleUnread" xml:space="preserve"><value>Marker som ulest</value></data>
+  <data name="ArticleRead" xml:space="preserve"><value>Lest</value></data>
+  <data name="ArticleUnread" xml:space="preserve"><value>Ulest</value></data>
+  <data name="DeleteArticle" xml:space="preserve"><value>Slett</value></data>
+  <data name="ArticleFont" xml:space="preserve"><value>Skrifttype for artikler</value></data>
+  <data name="HeadlineSize" xml:space="preserve"><value>Størrelse på overskrift</value></data>
+  <data name="BodySize" xml:space="preserve"><value>Størrelse på brødtekst</value></data>
+  <data name="FontSizeRange" xml:space="preserve"><value>{0} må være mellom {1} og {2}.</value></data>
+  <data name="MarkAllRead" xml:space="preserve"><value>Marker alle som lest</value></data>
+  <data name="NoNewArticles" xml:space="preserve"><value>Ingen nye saker</value></data>
+  <data name="NoUnread" xml:space="preserve"><value>Ingen uleste saker</value></data>
 </root>

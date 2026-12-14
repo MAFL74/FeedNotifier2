@@ -40,7 +40,7 @@ $scriptPath = Join-Path $PSScriptRoot 'FeedNotifier2.iss'
 & $compilerPath "/DAppVersion=$version" "/DPublishDir=$publishDir" "/DReleaseDir=$releaseDir" $scriptPath
 if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
 
-$setup = Join-Path $releaseDir "FeedNotifier2-$version-win-x64-Setup.exe"
+$setup = Join-Path $releaseDir "SimpleRSSLite-$version-win-x64-Setup.exe"
 $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
 "$hash  $(Split-Path -Leaf $setup)" | Set-Content -LiteralPath "$setup.sha256" -Encoding ascii
 Write-Output $setup

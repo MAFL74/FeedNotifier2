@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Windows.Media;
 using static FeedNotifier2.Texts;
 
 namespace FeedNotifier2;
@@ -16,6 +17,7 @@ internal sealed class AppState
     public AppearanceMode Theme { get; set; }
     public string? AccentColor { get; set; }
     public bool Paused { get; set; }
+    public int HistoryLimit { get; set; } = 200;
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<AppearanceMode>))]
@@ -32,6 +34,8 @@ internal sealed class Subscription
     public string Url { get; set; } = "";
     public string Name { get; set; } = "";
     public string DiscoveredName { get; set; } = "";
+    public string? Website { get; set; }
+    public bool PublisherMetadataLoaded { get; set; }
     public int Minutes { get; set; } = 5;
     public bool Enabled { get; set; } = true;
     public string Include { get; set; } = "";
@@ -51,15 +55,33 @@ internal sealed class Subscription
         : Error is not null ? "Error" : CheckedAt is null ? "Waiting" : "Active");
 }
 
-internal sealed record Notification(Guid FeedId, string Source, FeedItem Item, DateTimeOffset ReceivedAt);
+internal sealed record Notification(Guid FeedId, string Source, FeedItem Item, DateTimeOffset ReceivedAt,
+    bool Unread = false, bool PendingRecap = false, bool Dismissed = false, string? Website = null)
+{
+    [JsonIgnore] public string DisplaySource => Item.PublisherName ?? Source;
+    [JsonIgnore] public (Guid Feed, string Key) Identity => (FeedId, Item.Key);
+}
 
 internal sealed class PopupOptions
 {
     public int Seconds { get; set; } = 10;
     public int Corner { get; set; }
     public int Width { get; set; } = 380;
+    public int Height { get; set; } = 220;
     public bool Sound { get; set; }
     public bool AlwaysOnTop { get; set; } = true;
+    public bool ShowImages { get; set; } = true;
+    public int ResumeSeconds { get; set; } = 5;
+    public const string DefaultFontFamily = "Segoe UI";
+    public const int MinFontSize = 10;
+    public const int MaxHeadlineSize = 36;
+    public const int MaxBodySize = 28;
+    public string FontFamily { get; set; } = DefaultFontFamily;
+    public int HeadlineSize { get; set; } = 16;
+    public int BodySize { get; set; } = 13;
+    [JsonIgnore] public FontFamily ArticleFont => new(string.IsNullOrWhiteSpace(FontFamily) ? DefaultFontFamily : FontFamily);
+    [JsonIgnore] public double ArticleHeadlineSize => Math.Clamp(HeadlineSize, MinFontSize, MaxHeadlineSize);
+    [JsonIgnore] public double ArticleBodySize => Math.Clamp(BodySize, MinFontSize, MaxBodySize);
 }
 
 internal sealed class StateStore

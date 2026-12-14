@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:FeedNotifier2"
-        Title="Feed Notifier 2" Icon="{DynamicResource ThemeIcon}" Width="790" Height="495"
+        Title="Simple RSS Lite" Icon="{DynamicResource ThemeIcon}" Width="790" Height="495"
         MinWidth="620" MinHeight="390" WindowStartupLocation="CenterScreen"
         Style="{StaticResource {x:Type Window}}" Closing="OnClosing">
     <Window.Resources>
@@ -88,7 +88,7 @@
                 <Image Source="{DynamicResource ThemeIcon}" Width="38" Height="38" Margin="0,0,12,0"
                        RenderOptions.BitmapScalingMode="HighQuality"/>
                 <StackPanel>
-                    <TextBlock Text="Feed Notifier 2" FontSize="25" FontWeight="SemiBold"/>
+                    <TextBlock Text="Simple RSS Lite" FontSize="25" FontWeight="SemiBold"/>
                     <TextBlock x:Name="Overview" Foreground="{DynamicResource Muted}"/>
                 </StackPanel>
             </StackPanel>
@@ -127,11 +127,20 @@
                     </StackPanel>
                 </Grid>
                 <Grid x:Name="HistoryView" Visibility="Collapsed">
-                    <ListView x:Name="HistoryList" SelectionChanged="HistorySelectionChanged" MouseDoubleClick="HistoryDoubleClick"
+                    <ListView x:Name="HistoryList" SelectionChanged="HistorySelectionChanged"
                               AutomationProperties.Name="{Binding [NotificationList], Source={x:Static local:Texts.Current}}">
                         <ListView.View>
                             <GridView AllowsColumnReorder="False">
-                                <GridViewColumn Header="{Binding [Title], Source={x:Static local:Texts.Current}}" Width="348" DisplayMemberBinding="{Binding Item.DisplayTitle}"/>
+                                <GridViewColumn Header="{Binding [Title], Source={x:Static local:Texts.Current}}" Width="348">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock TextTrimming="CharacterEllipsis">
+                                                <Hyperlink Foreground="{DynamicResource Ink}" TextDecorations="{x:Null}"
+                                                           IsEnabled="{Binding HasLink}" Click="HistoryLinkClick"><Run Text="{Binding Item.DisplayTitle, Mode=OneWay}"/></Hyperlink>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
                                 <GridViewColumn Header="{Binding [Feed], Source={x:Static local:Texts.Current}}" Width="150" DisplayMemberBinding="{Binding Source}"/>
                                 <GridViewColumn Header="{Binding [Received], Source={x:Static local:Texts.Current}}" Width="160" DisplayMemberBinding="{Binding LocalTime}"/>
                             </GridView>
@@ -149,7 +158,6 @@
                 <Button x:Name="EditButton" Content="{Binding [Edit], Source={x:Static local:Texts.Current}}" Click="EditClick" Margin="0,0,6,0"/>
                 <Button x:Name="RemoveButton" Content="{Binding [Remove], Source={x:Static local:Texts.Current}}" Click="RemoveClick"/>
             </StackPanel>
-            <Button x:Name="OpenButton" DockPanel.Dock="Right" Content="{Binding [OpenItem], Source={x:Static local:Texts.Current}}" Click="OpenClick" Visibility="Collapsed"/>
             <TextBlock x:Name="Detail" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"
                        VerticalAlignment="Center" Margin="0,0,10,0"/>
         </DockPanel>

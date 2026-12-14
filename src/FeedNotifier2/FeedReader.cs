@@ -12,12 +12,17 @@ using System.Xml.Linq;
 
 namespace FeedNotifier2;
 
-internal record FeedItem(string Key, string Title, string? Link, string Author, string Summary, DateTimeOffset? Published)
+internal record FeedItem(string Key, string Title, string? Link, string Author, string Summary, DateTimeOffset? Published,
+    string? ImageUrl = null, string? PublisherUrl = null, string? PublisherName = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public string DisplayTitle => Title.Length == 0 ? Texts.T("Untitled") : Title;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public ThumbnailSource? Preview => ImageUrl is null && Link is null
+        ? null : new ThumbnailSource(ImageUrl, Link, PublisherUrl, PublisherName, Title);
 }
-internal record FeedSnapshot(string Title, IReadOnlyList<FeedItem> Items, string? ETag, DateTimeOffset? LastModified);
+internal record FeedSnapshot(string Title, IReadOnlyList<FeedItem> Items, string? ETag, DateTimeOffset? LastModified,
+    string? Website);
 internal sealed class FeedFormatException(string key) : FormatException
 {
     public string Key { get; } = key;
@@ -28,6 +33,10 @@ internal sealed class FeedReader : IDisposable
     private static readonly XNamespace Atom = "http://www.w3.org/2005/Atom";
     private static readonly XNamespace Atom03 = "http://purl.org/atom/ns#";
     private static readonly XNamespace Rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
+    private static readonly XNamespace Media = "http://search.yahoo.com/mrss/";
+    private static readonly Regex HtmlImage = new(
+        """<img\b[^<>]*?\s+src\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'<>]+))""",
+        RegexOptions.IgnoreCase | RegexOptions.NonBacktracking);
     private readonly HttpClient client = new(new SocketsHttpHandler
     {
         AutomaticDecompression = DecompressionMethods.All,
@@ -51,7 +60,7 @@ internal sealed class FeedReader : IDisposable
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(20));
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.UserAgent.ParseAdd($"FeedNotifier2/{typeof(FeedReader).Assembly.GetName().Version!.ToString(3)}");
+        request.Headers.UserAgent.ParseAdd($"FeedNotifier2/{BuildInfo.Version}");
         request.Headers.Accept.ParseAdd("application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.2");
         if (etag is not null)
             request.Headers.TryAddWithoutValidation("If-None-Match", etag);
@@ -88,11 +97,16 @@ internal sealed class FeedReader : IDisposable
             throw new FeedFormatException("UnsupportedFeed");
 
         var title = Plain(Value(channel, "title"), 160);
+        var website = isAtom
+            ? Children(channel, "link").Where(element => (string?)element.Attribute("rel") is null or "alternate")
+                .Select(element => ResolveLink(element, (string?)element.Attribute("href"), url))
+                .FirstOrDefault(link => link is not null)
+            : ResolveLink(Child(channel, "link"), Value(channel, "link"), url);
         var entries = Children(isAtom || !isRdf ? channel : root, isAtom ? "entry" : "item");
         var items = entries.Select(entry => ParseItem(entry, channel, url, isAtom))
             .DistinctBy(item => item.Key)
             .ToList();
-        return new FeedSnapshot(title, items, etag, lastModified);
+        return new FeedSnapshot(title, items, etag, lastModified, website?.AbsoluteUri);
     }
 
     private static FeedItem ParseItem(XElement entry, XElement channel, Uri url, bool isAtom)
@@ -123,8 +137,49 @@ internal sealed class FeedReader : IDisposable
         key = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(key)));
 
         var title = Plain(rawTitle, 300);
+        var source = Child(entry, "source");
+        var publisher = !isAtom ? ResolveLink(source, (string?)source?.Attribute("url"), url) : null;
+        var publisherName = publisher is null ? null : Plain(source?.Value, 120);
         return new FeedItem(key, title, link?.AbsoluteUri,
-            Plain(authorName, 120), Plain(rawSummary, 1000), published);
+            Plain(authorName, 120), Plain(rawSummary, 1000), published, FindImage(entry, url)?.AbsoluteUri,
+            publisher?.AbsoluteUri, string.IsNullOrEmpty(publisherName) ? null : publisherName);
+    }
+
+    private static Uri? FindImage(XElement entry, Uri url)
+    {
+        var media = entry.Elements().Concat(entry.Elements(Media + "group").SelectMany(group => group.Elements()));
+        var thumbnail = media.FirstOrDefault(element => element.Name == Media + "thumbnail");
+        if (ResolveLink(thumbnail, (string?)thumbnail?.Attribute("url"), url) is { } small)
+            return small;
+
+        foreach (var element in media)
+        {
+            var type = (string?)element.Attribute("type");
+            if (!(type?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) == true ||
+                  (string?)element.Attribute("medium") == "image"))
+                continue;
+            if (element.Name == Media + "content" || element.Name.LocalName == "enclosure" ||
+                (element.Name.LocalName == "link" && (string?)element.Attribute("rel") == "enclosure"))
+            {
+                if (ResolveLink(element, (string?)element.Attribute("url") ?? (string?)element.Attribute("href"), url) is { } enclosure)
+                    return enclosure;
+            }
+        }
+
+        foreach (var field in entry.Elements().Where(element => element.Name.LocalName is "description" or "summary" or "encoded" or "content"))
+        {
+            var image = field.Descendants().FirstOrDefault(element => element.Name.LocalName == "img");
+            if (ResolveLink(image, (string?)image?.Attribute("src"), url) is { } embedded)
+                return embedded;
+            var html = field.Value;
+            var match = HtmlImage.Match(html.Length <= 131072 ? html : html[..131072]);
+            if (!match.Success)
+                continue;
+            var source = match.Groups.Cast<Group>().Skip(1).First(group => group.Success).Value;
+            if (ResolveLink(field, WebUtility.HtmlDecode(source), url) is { } htmlImage)
+                return htmlImage;
+        }
+        return null;
     }
 
     private static Uri? ResolveLink(XElement? element, string? value, Uri url)

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using static FeedNotifier2.Texts;
 
@@ -21,6 +22,7 @@ public partial class MainWindow : Window
     {
         public FeedItem Item => Notification.Item;
         public string Source => Notification.Source;
+        public bool HasLink => Item.Link is not null;
         public string LocalTime => Notification.ReceivedAt.LocalDateTime.ToString("g", Texts.Current.Culture);
     }
 
@@ -28,6 +30,7 @@ public partial class MainWindow : Window
     {
         this.app = app;
         InitializeComponent();
+        Title += $" v{BuildInfo.Version}";
         SelectHistory(false);
     }
 
@@ -65,7 +68,7 @@ public partial class MainWindow : Window
         HistoryTab.Style = show ? selected : standard;
         FeedView.Visibility = FeedActions.Visibility = SelectedFeedActions.Visibility =
             show ? Visibility.Collapsed : Visibility.Visible;
-        HistoryView.Visibility = OpenButton.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        HistoryView.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         Refresh(saveError);
     }
 
@@ -74,7 +77,6 @@ public partial class MainWindow : Window
         var feed = SelectedFeed;
         EditButton.IsEnabled = RemoveButton.IsEnabled = ToggleButton.IsEnabled = feed is not null;
         ToggleButton.Content = T(feed is { Enabled: false } ? "Enable" : "Disable");
-        OpenButton.IsEnabled = SelectedNotification?.Item.Link is not null;
         Detail.Text = saveError ?? (historyVisible ? SelectedNotification?.Item.Summary : feed?.Error?.ToString() ??
             (feed?.CheckedAt is { } time ? T("LastChecked", time.LocalDateTime) : null))
             ?? (historyVisible ? "" : T("CloseToTray"));
@@ -122,17 +124,19 @@ public partial class MainWindow : Window
             app.ApplySettings(selection);
     }
 
-    internal static void OpenLink(string? link)
+    internal static bool OpenLink(string? link)
     {
         if (FeedReader.WebUri(link) is not { } url)
-            return;
+            return false;
         try
         {
             Process.Start(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true });
+            return true;
         }
         catch (Win32Exception ex)
         {
             MessageBox.Show(ex.Message, T("BrowserError"), MessageBoxButton.OK, MessageBoxImage.Error);
+            return false;
         }
     }
 
@@ -150,7 +154,6 @@ public partial class MainWindow : Window
     private void AddClick(object sender, RoutedEventArgs e) => EditFeed(null);
     private void EditClick(object sender, RoutedEventArgs e) => EditFeed(SelectedFeed);
     private void PauseClick(object sender, RoutedEventArgs e) => app.TogglePause();
-    private void OpenClick(object sender, RoutedEventArgs e) => OpenLink(SelectedNotification?.Item.Link);
     private void FeedSelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateSelection();
     private void HistorySelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateSelection();
 
@@ -160,9 +163,9 @@ public partial class MainWindow : Window
             EditFeed(feed);
     }
 
-    private void HistoryDoubleClick(object sender, MouseButtonEventArgs e)
+    private void HistoryLinkClick(object sender, RoutedEventArgs e)
     {
-        if (ItemsControl.ContainerFromElement(HistoryList, e.OriginalSource as DependencyObject) is not null)
-            OpenLink(SelectedNotification?.Item.Link);
+        if (sender is Hyperlink { DataContext: HistoryRow row })
+            app.OpenArticle(row.Notification);
     }
 }

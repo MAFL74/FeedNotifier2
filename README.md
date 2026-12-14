@@ -1,28 +1,28 @@
-# Feed Notifier 2
+# Simple RSS Lite
 
-Feed Notifier 2 is a Windows tray app that shows a desktop notification when an RSS or Atom feed publishes a new item. Its workflow is inspired by [Michael Fogleman's Feed Notifier](https://github.com/fogleman/FeedNotifier).
+Simple RSS Lite is a Windows tray app that shows a desktop notification when an RSS or Atom feed publishes a new item.
 
 ## Download
 
-Download the [Windows x64 installer](https://github.com/MAFL74/FeedNotifier2/releases/latest) from GitHub Releases. Setup installs for your Windows account, adds a Start menu shortcut, and includes the .NET runtime. If you already have a portable copy running, exit it from the tray before starting the installed app.
+Download the [Windows x64 installer](https://github.com/MAFL74/SimpleRSSLite/releases/latest) from GitHub Releases. Setup installs for your Windows account, adds a Start menu shortcut, and includes the .NET runtime. If you already have a portable copy running, exit it from the tray before starting the installed app.
 
 ## Getting started
 
-1. Open **Feed Notifier 2** and select **Add feed**.
+1. Open **Simple RSS Lite** and select **Add feed**.
 2. Paste an RSS or Atom URL and pick how often to check it. The first check records existing items so only later arrivals trigger notifications.
-3. Close the window to keep checking in the tray. Click the tray icon to see the latest notification, or right-click for settings, manual checks, pause, and exit.
+3. Close the window to keep checking in the tray. Click its icon once to see the latest notification after one second, or click twice within that second to open **Latest news** immediately. Right-click for settings, manual checks, pause, and exit.
 
-Use the arrows in a notification to browse recent items and select **Open** to read one in your browser. Per-feed filters match comma-separated words or phrases in the title, author, and summary. **Include keywords** requires at least one match. **Exclude keywords** suppresses a notification on any match.
+Use the arrows at the top of a notification to browse recent items. Click its text or thumbnail to read the article in your browser. **Latest news** opens on the right side of the screen and has an **Unread** filter. Click an article's envelope button to change its read status, or double-click the article to open it in your browser and mark it as read. Right-click for **Open**, **Mark as read** or **Mark as unread**, and **Delete**. Hold Shift and click to select a range, then use the context menu to change the read status or delete the selection. **Mark all as read** keeps the articles. **Clear all** clears saved articles and thumbnails while retaining your subscriptions, settings, and duplicate detection.
 
-Under **Settings**, choose the notification position, width, duration, sound, and **Always on top**. **Test notification** previews the current choices before saving. English is the default. To switch to Norwegian, select **Settings → Language → Norsk** and save.
+Per-feed filters match comma-separated words or phrases in the title, author, and summary. **Include keywords** requires at least one match. **Exclude keywords** suppresses a notification on any match.
+
+Under **Settings**, choose the notification position, width, height, duration, sound, and **Always on top**. You can also set the article font, headline size, and body text size for the news list and notifications. **Test notification** previews the current choices before saving. English is the default. To switch to Norwegian, select **Settings → Language → Norsk** and save.
+
+Notifications and **Latest news** show the publisher's icon beside its name when available. **Show article images** uses images supplied by the feed first, then tries the article's public preview metadata. For Google News links, the app can also look up a matching headline in the publisher's public news sitemap. New thumbnails are saved as JPEGs with a longest side of at most 320 pixels. While the screen saver is running or the session is locked, Simple RSS Lite keeps checking and buffers notifications. When you return, it cycles through the buffered articles using **Resume notifications timer (seconds)**, which defaults to five seconds per article.
 
 **Theme** defaults to **Follow system**, which uses the current Windows app theme. You can also choose **Light** or **Dark**. Enter a hex value such as `#11665B` under **Accent color** or use **Reset** to restore the default. Appearance changes are applied and saved automatically.
 
-Subscriptions, settings, and the latest 200 notifications are kept in `%LOCALAPPDATA%\FeedNotifier2\state.json`. The uninstaller leaves that file in place. Enable **Start in the system tray when I sign in** under Settings for background startup.
-
-## Credits and licensing
-
-Michael Fogleman created the [original Feed Notifier](https://github.com/fogleman/FeedNotifier). The original project's [BSD 3-Clause license](licenses/FeedNotifier-original-BSD-3-Clause.txt) is included for reference. Feed Notifier 2 is a separate implementation with its own code and icon. The upstream license applies to the original project. Feed Notifier 2 has no separate source license declared.
+Subscriptions, settings, and saved articles are kept in `%LOCALAPPDATA%\FeedNotifier2\state.json`. Set **Maximum saved articles** to change the default limit of 200. The uninstaller leaves the profile in place. Enable **Start with Windows** in Settings to launch in the system tray when you sign in.
 
 ## Build
 
@@ -34,3 +34,5 @@ dotnet run --project src/FeedNotifier2
 ```
 
 The build puts Setup and its SHA-256 checksum in `artifacts/v<version>`.
+
+© 2026 Mads Falch Larsen
