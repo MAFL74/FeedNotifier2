@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace FeedNotifier2;
+namespace RssTray;
 
 internal static class BuildInfo
 {

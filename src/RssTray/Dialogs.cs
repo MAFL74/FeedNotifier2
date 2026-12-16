@@ -8,9 +8,9 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using static FeedNotifier2.Texts;
+using static RssTray.Texts;
 
-namespace FeedNotifier2;
+namespace RssTray;
 
 internal abstract class FormDialog : Window
 {
@@ -91,6 +91,37 @@ internal abstract class FormDialog : Window
     protected static bool ReadRange(TextBox input, int minimum, int maximum, out int value) =>
         int.TryParse(input.Text, NumberStyles.Integer, CultureInfo.CurrentCulture, out value)
         && value >= minimum && value <= maximum;
+
+    protected static string NormalizeTerms(string value) => string.Join(", ",
+        value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+}
+
+internal sealed class GlobalFiltersDialog : FormDialog
+{
+    public string Include { get; private set; }
+    public string Exclude { get; private set; }
+
+    public GlobalFiltersDialog(AppState state, string? suggestion = null) : base(T("GlobalFilters"))
+    {
+        Include = state.GlobalInclude;
+        Exclude = state.GlobalExclude;
+        var include = AddText(T("IncludeKeywords"), Include);
+        var exclude = AddText(T("ExcludeKeywords"), Exclude);
+        if (!string.IsNullOrWhiteSpace(suggestion))
+        {
+            var term = suggestion.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+            var terms = Exclude.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            if (!terms.Contains(term, StringComparer.OrdinalIgnoreCase))
+                exclude.Text = NormalizeTerms(string.Join(", ", Exclude, term));
+            Loaded += (_, _) => { exclude.Focus(); exclude.SelectAll(); };
+        }
+        AddButtons(() =>
+        {
+            Include = NormalizeTerms(include.Text);
+            Exclude = NormalizeTerms(exclude.Text);
+            return true;
+        });
+    }
 }
 
 internal sealed class FeedDialog : FormDialog
@@ -105,6 +136,8 @@ internal sealed class FeedDialog : FormDialog
         var interval = AddText(T("CheckInterval"), (original?.Minutes ?? 5).ToString());
         var include = AddText(T("IncludeKeywords"), original?.Include ?? "");
         var exclude = AddText(T("ExcludeKeywords"), original?.Exclude ?? "");
+        var useGlobal = AddCheck(T("UseGlobalFilters"), original?.UseGlobalFilters ?? true);
+        var mute = AddCheck(T("MuteFeed"), original?.MuteNotifications ?? false);
         AddButtons(() =>
         {
             if (FeedReader.WebUri(url.Text) is not { } address)
@@ -139,6 +172,8 @@ internal sealed class FeedDialog : FormDialog
                 Enabled = original?.Enabled ?? true,
                 Include = NormalizeTerms(include.Text),
                 Exclude = NormalizeTerms(exclude.Text),
+                UseGlobalFilters = useGlobal.IsChecked == true,
+                MuteNotifications = mute.IsChecked == true,
                 Initialized = sameUrl && original!.Initialized,
                 Seen = sameUrl ? original!.Seen : [],
                 ETag = sameUrl ? original!.ETag : null,
@@ -150,8 +185,6 @@ internal sealed class FeedDialog : FormDialog
         Loaded += (_, _) => url.Focus();
     }
 
-    private static string NormalizeTerms(string value) =>
-        string.Join(", ", value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
 }
 
 internal sealed record SettingsSelection(string Language, PopupOptions Popups, int HistoryLimit);
@@ -248,6 +281,15 @@ internal sealed class SettingsDialog : FormDialog
         Fields.Children.Add(sizeRow);
         var width = AddText(T("NotificationWidth"), options.Width.ToString(Texts.Current.Culture), widthField);
         var height = AddText(T("NotificationHeight"), options.Height.ToString(Texts.Current.Culture), heightField);
+        var opacity = AddText(T("PopupOpacity"), Math.Clamp(options.OpacityPercent, 20, 100).ToString(Texts.Current.Culture));
+        var imageSizes = new UniformGrid { Columns = 2 };
+        var imageWidthField = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+        var imageHeightField = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
+        imageSizes.Children.Add(imageWidthField);
+        imageSizes.Children.Add(imageHeightField);
+        Fields.Children.Add(imageSizes);
+        var imageWidth = AddText(T("ImageWidth"), options.ImageWidth.ToString(Texts.Current.Culture), imageWidthField);
+        var imageHeight = AddText(T("ImageHeight"), options.ImageHeight.ToString(Texts.Current.Culture), imageHeightField);
         var fonts = Fonts.SystemFontFamilies.Select(font => font.Source)
             .Append(PopupOptions.DefaultFontFamily).Distinct(StringComparer.OrdinalIgnoreCase)
             .Order(StringComparer.CurrentCultureIgnoreCase).ToArray();
@@ -269,6 +311,7 @@ internal sealed class SettingsDialog : FormDialog
         alwaysOnTop.ToolTip = T("AlwaysOnTopTip");
         var sound = AddCheck(T("PlaySound"), options.Sound);
         var showImages = AddCheck(T("ShowImages"), options.ShowImages);
+        var showScrollBar = AddCheck(T("ShowScrollBar"), options.ShowScrollBar);
         var currentStartup = App.StartsWithWindows;
         var startup = AddCheck(T("WindowsStartup"), currentStartup);
 
@@ -291,6 +334,24 @@ internal sealed class SettingsDialog : FormDialog
             {
                 Error.Text = T("HeightRange");
                 height.Focus();
+                return null;
+            }
+            if (!ReadRange(opacity, 20, 100, out var opacityPercent))
+            {
+                Error.Text = T("OpacityRange");
+                opacity.Focus();
+                return null;
+            }
+            if (!ReadRange(imageWidth, 0, 620, out var thumbnailWidth))
+            {
+                Error.Text = T("ImageSizeRange", T("ImageWidth"), 620);
+                imageWidth.Focus();
+                return null;
+            }
+            if (!ReadRange(imageHeight, 0, 480, out var thumbnailHeight))
+            {
+                Error.Text = T("ImageSizeRange", T("ImageHeight"), 480);
+                imageHeight.Focus();
                 return null;
             }
             if (!ReadRange(resume, 2, 120, out var resumeSeconds))
@@ -316,10 +377,14 @@ internal sealed class SettingsDialog : FormDialog
                 Seconds = seconds,
                 Width = pixels,
                 Height = popupHeight,
+                ImageWidth = thumbnailWidth,
+                ImageHeight = thumbnailHeight,
                 Corner = corner.SelectedIndex,
                 AlwaysOnTop = alwaysOnTop.IsChecked == true,
+                OpacityPercent = opacityPercent,
                 Sound = sound.IsChecked == true,
                 ShowImages = showImages.IsChecked == true,
+                ShowScrollBar = showScrollBar.IsChecked == true,
                 ResumeSeconds = resumeSeconds,
                 FontFamily = (string)fontFamily.SelectedItem,
                 HeadlineSize = headline,
@@ -395,10 +460,10 @@ internal sealed class SettingsDialog : FormDialog
         preview?.Close();
         var now = DateTimeOffset.UtcNow;
         var item = new FeedItem("", T("TestTitle"), null, "", T("TestSummary"), now);
-        preview = new NotificationWindow(options) { Owner = this, Title = T("TestWindow") };
+        var sampleImage = options.ShowImages ? TryFindResource("ThemeIcon") as ImageSource : null;
+        preview = new NotificationWindow(options, sampleImage) { Owner = this, Title = T("TestWindow") };
         preview.Closed += (_, _) => preview = null;
         preview.Update([new Notification(Guid.Empty, T("TestNotification"), item, now)]);
-        preview.Show();
         if (options.Sound)
             System.Media.SystemSounds.Asterisk.Play();
     }

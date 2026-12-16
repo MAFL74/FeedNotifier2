@@ -10,9 +10,9 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using Forms = System.Windows.Forms;
-using static FeedNotifier2.Texts;
+using static RssTray.Texts;
 
-namespace FeedNotifier2;
+namespace RssTray;
 
 public partial class App : Application
 {
@@ -57,12 +57,20 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        var directory = Path.GetFullPath(Environment.GetEnvironmentVariable("FEEDNOTIFIER2_DATA_DIR")
-            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FeedNotifier2"));
-        var suffix = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(directory.ToUpperInvariant())))[..24];
+        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var legacyDirectory = Path.Combine(localAppData, LegacyName);
+        var previousDirectory = Path.Combine(localAppData, "SimpleRSSLite");
+        var defaultDirectory = Path.Combine(localAppData, "RssTray");
+        var directory = Path.GetFullPath(Environment.GetEnvironmentVariable("RSSTRAY_DATA_DIR")
+            ?? Environment.GetEnvironmentVariable("FEEDNOTIFIER2_DATA_DIR") ?? defaultDirectory);
+        var usesDefaultDirectory = Path.TrimEndingDirectorySeparator(directory)
+            .Equals(defaultDirectory, StringComparison.OrdinalIgnoreCase);
+        // Keep the default profile's instance lock compatible with older releases during upgrades.
+        var instanceDirectory = usesDefaultDirectory ? legacyDirectory : directory;
+        var suffix = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(instanceDirectory.ToUpperInvariant())))[..24];
         var background = e.Args.Contains("--background", StringComparer.OrdinalIgnoreCase);
-        activation = new EventWaitHandle(false, EventResetMode.AutoReset, "FeedNotifier2.Activate." + suffix);
-        instance = new Mutex(false, "FeedNotifier2." + suffix, out var first);
+        activation = new EventWaitHandle(false, EventResetMode.AutoReset, LegacyName + ".Activate." + suffix);
+        instance = new Mutex(false, LegacyName + "." + suffix, out var first);
         if (!first)
         {
             if (!background)
@@ -74,11 +82,11 @@ public partial class App : Application
         store = new StateStore(directory);
         try
         {
-            State = store.Load();
+            State = usesDefaultDirectory ? store.LoadOrMigrate(previousDirectory, legacyDirectory) : store.Load();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {
-            MessageBox.Show($"{T("LoadSettingsError", directory)}\n\n{ex.Message}", "Simple RSS Lite",
+            MessageBox.Show($"{T("LoadSettingsError", directory)}\n\n{ex.Message}", "RSS Tray",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
@@ -130,7 +138,7 @@ public partial class App : Application
         menu.Items.Add(pauseMenu);
         menu.Items.Add(new Forms.ToolStripSeparator());
         AddMenuItem(menu, "Exit", () => Shutdown());
-        tray = new Forms.NotifyIcon { Text = "Simple RSS Lite", ContextMenuStrip = menu, Visible = true };
+        tray = new Forms.NotifyIcon { Text = "RSS Tray", ContextMenuStrip = menu, Visible = true };
         trayClickTimer.Tick += (_, _) =>
         {
             trayClickTimer.Stop();
@@ -163,20 +171,20 @@ public partial class App : Application
         trayClickTimer.Start();
     }
 
-    private void ShowLatest()
+    private void ShowLatest(bool playSound = false)
     {
-        var visible = State.History.Where(item => !item.Dismissed).ToArray();
+        var visible = VisibleHistory.Where(item => !playSound || !IsMuted(item)).ToArray();
         if (visible.Length == 0)
             ShowEmptyNotice();
         else
-            ShowPopup(visible, recap: false);
+            ShowPopup(visible, recap: false, playSound);
     }
 
     internal void SetTrayIcon(string iconName)
     {
         if (tray is null || trayIconName == iconName)
             return;
-        using var stream = GetResourceStream(new Uri("/FeedNotifier2;component/" + iconName, UriKind.Relative))!.Stream;
+        using var stream = GetResourceStream(new Uri("/RssTray;component/" + iconName, UriKind.Relative))!.Stream;
         using var icon = new System.Drawing.Icon(stream, Forms.SystemInformation.SmallIconSize);
         var previous = trayIcon;
         trayIcon = (System.Drawing.Icon)icon.Clone();
@@ -207,7 +215,7 @@ public partial class App : Application
     internal void ShowHistory()
     {
         trayClickTimer.Stop();
-        if (!State.History.Any(item => !item.Dismissed))
+        if (!VisibleHistory.Any())
         {
             ShowEmptyNotice();
             return;
@@ -256,12 +264,11 @@ public partial class App : Application
         away = false;
         if (State.Paused || recapStarted)
             return;
-        var pending = State.History.Where(item => item.PendingRecap && item.Unread).ToArray();
+        var pending = VisibleHistory.Where(item => item.PendingRecap && item.Unread && !IsMuted(item)).ToArray();
         if (pending.Length == 0)
             return;
         recapStarted = true;
-        ShowPopup(pending, recap: true);
-        PlayNotificationSound();
+        ShowPopup(pending, recap: true, playSound: true);
     }
 
     internal void TogglePause()
@@ -355,11 +362,12 @@ public partial class App : Application
         var now = DateTimeOffset.UtcNow;
         var recapping = popup?.IsRecap == true;
         var notifications = feed.Initialized
-            ? snapshot.Items.Where(item => !known.Contains(item.Key) && Matches(feed, item))
+            ? snapshot.Items.Where(item => !known.Contains(item.Key) && Matches(feed, item) &&
+                    MatchesGlobal(feed, item, feed.DisplayName))
                 .OrderByDescending(item => item.Published)
                 .Take(State.HistoryLimit)
                 .Select(item => new Notification(feed.Id, feed.DisplayName, item, now,
-                    Unread: true, PendingRecap: away || recapping, Website: feed.Website))
+                    Unread: true, PendingRecap: !feed.MuteNotifications && (away || recapping), Website: feed.Website))
                 .ToArray()
             : [];
 
@@ -392,15 +400,12 @@ public partial class App : Application
         }
         State.History.InsertRange(0, notifications);
         TrimHistory();
-        if (notifications.Length > 0 && !away)
+        if (notifications.Length > 0 && !away && !feed.MuteNotifications)
         {
             if (recapping)
                 popup?.AppendRecap(notifications, State.History);
             else
-            {
-                ShowLatest();
-                PlayNotificationSound();
-            }
+                ShowLatest(playSound: true);
         }
     }
 
@@ -449,7 +454,7 @@ public partial class App : Application
 
     internal void OpenArticle(Notification notification)
     {
-        if (FeedNotifier2.MainWindow.OpenLink(notification.Item.Link))
+        if (RssTray.MainWindow.OpenLink(notification.Item.Link))
             SetArticlesRead([notification], read: true);
     }
 
@@ -466,7 +471,7 @@ public partial class App : Application
 
     private void ShowEmptyIfListOpen()
     {
-        if (articles is not null && !State.History.Any(item => !item.Dismissed))
+        if (articles is not null && !VisibleHistory.Any())
             ShowEmptyNotice();
     }
 
@@ -498,29 +503,63 @@ public partial class App : Application
         Save();
     }
 
-    private static bool Matches(Subscription feed, FeedItem item)
+    internal IEnumerable<Notification> FilteredHistory => State.History.Where(PassesGlobal);
+    internal IEnumerable<Notification> VisibleHistory => FilteredHistory.Where(item => !item.Dismissed);
+
+    private bool IsMuted(Notification item) => State.Feeds.Find(feed => feed.Id == item.FeedId)?.MuteNotifications == true;
+
+    private bool PassesGlobal(Notification item) =>
+        MatchesGlobal(State.Feeds.Find(feed => feed.Id == item.FeedId), item.Item, item.Source);
+
+    private bool MatchesGlobal(Subscription? feed, FeedItem item, string source) =>
+        feed?.UseGlobalFilters == false || MatchesTerms(State.GlobalInclude, State.GlobalExclude,
+            string.Join(" ", item.Title, item.Author, item.Summary, item.PublisherName, source));
+
+    private static bool Matches(Subscription feed, FeedItem item) => MatchesTerms(feed.Include, feed.Exclude,
+        string.Join(" ", item.Title, item.Author, item.Summary));
+
+    private static bool MatchesTerms(string include, string exclude, string searchable)
     {
-        var searchable = string.Join(" ", item.Title, item.Author, item.Summary);
         bool HasMatch(string terms) => terms.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .Any(term => searchable.Contains(term, StringComparison.OrdinalIgnoreCase));
-        return (string.IsNullOrWhiteSpace(feed.Include) || HasMatch(feed.Include)) && !HasMatch(feed.Exclude);
+        return (string.IsNullOrWhiteSpace(include) || HasMatch(include)) && !HasMatch(exclude);
     }
 
-    private void ShowPopup(IReadOnlyList<Notification> notifications, bool recap)
+    internal void EditGlobalFilters(Window owner, string? suggestion = null)
     {
-        var window = GetPopup();
-        window.Update(notifications, recap);
-        if (!window.IsVisible)
-            window.Show();
+        var dialog = new GlobalFiltersDialog(State, suggestion) { Owner = owner };
+        if (dialog.ShowDialog() != true)
+            return;
+        State.GlobalInclude = dialog.Include;
+        State.GlobalExclude = dialog.Exclude;
+        RefreshFeedPreferences();
     }
+
+    internal void RefreshFeedPreferences()
+    {
+        for (var i = 0; i < State.History.Count; i++)
+        {
+            var item = State.History[i];
+            if (item.PendingRecap && (IsMuted(item) || !PassesGlobal(item)))
+                State.History[i] = item with { PendingRecap = false };
+        }
+        var restartRecap = popup?.IsRecap == true;
+        popup?.Close();
+        Save();
+        if (restartRecap)
+        {
+            recapStarted = false;
+            RefreshPresence();
+        }
+    }
+
+    private void ShowPopup(IReadOnlyList<Notification> notifications, bool recap, bool playSound) =>
+        GetPopup().Update(notifications, recap, playSound ? PlayNotificationSound : null);
 
     private void ShowEmptyNotice()
     {
         articles?.Close();
-        var window = GetPopup();
-        window.ShowEmptyNotice();
-        if (!window.IsVisible)
-            window.Show();
+        GetPopup().ShowEmptyNotice();
     }
 
     private NotificationWindow GetPopup()
@@ -580,7 +619,7 @@ public partial class App : Application
     private void Refresh()
     {
         if (tray is not null)
-            tray.Text = State.Paused ? T("TrayPaused") : "Simple RSS Lite";
+            tray.Text = State.Paused ? T("TrayPaused") : "RSS Tray";
         if (pauseMenu is not null)
             pauseMenu.Text = T(State.Paused ? "Resume" : "Pause");
         if (checkMenu is not null)
@@ -590,13 +629,14 @@ public partial class App : Application
     }
 
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunValue = "FeedNotifier2";
+    private const string LegacyName = "FeedNotifier2";
+    private const string RunValue = "RssTray";
     internal static bool StartsWithWindows
     {
         get
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKey);
-            return key?.GetValue(RunValue) is string;
+            return key?.GetValue(RunValue) is string || key?.GetValue(LegacyName) is string;
         }
     }
 
@@ -611,6 +651,7 @@ public partial class App : Application
         }
         else
             key.DeleteValue(RunValue, throwOnMissingValue: false);
+        key.DeleteValue(LegacyName, throwOnMissingValue: false);
     }
 
     protected override void OnExit(ExitEventArgs e)

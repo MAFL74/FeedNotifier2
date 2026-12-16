@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace FeedNotifier2;
+namespace RssTray;
 
 internal static class ScreenSaver
 {

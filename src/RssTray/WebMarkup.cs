@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace FeedNotifier2;
+namespace RssTray;
 
 internal static class WebMarkup
 {

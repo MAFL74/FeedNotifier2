@@ -5,9 +5,9 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using static FeedNotifier2.Texts;
+using static RssTray.Texts;
 
-namespace FeedNotifier2;
+namespace RssTray;
 
 public partial class ArticlesWindow : Window
 {
@@ -28,7 +28,8 @@ public partial class ArticlesWindow : Window
     internal void Refresh()
     {
         var unreadOnly = UnreadFilter.IsChecked == true;
-        var history = app.State.History;
+        var query = SearchBox.Text.Trim();
+        var history = app.VisibleHistory.ToArray();
         var options = app.State.Popups;
         FontFamily = options.ArticleFont;
         Resources["ArticleHeadlineSize"] = options.ArticleHeadlineSize;
@@ -36,8 +37,11 @@ public partial class ArticlesWindow : Window
         var unread = history.Count(item => item.Unread);
         UnreadFilter.Content = T("UnreadCount", unread);
         ReadAllButton.IsEnabled = unread > 0;
-        ClearButton.IsEnabled = history.Count > 0;
-        var result = history.Where(entry => !entry.Dismissed && (!unreadOnly || entry.Unread)).Select(entry => new StoryRow(entry,
+        ClearButton.IsEnabled = app.State.History.Count > 0;
+        var result = history.Where(entry => (!unreadOnly || entry.Unread) &&
+            (entry.Item.DisplayTitle.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+             entry.DisplaySource.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+             entry.Source.Contains(query, StringComparison.OrdinalIgnoreCase))).Select(entry => new StoryRow(entry,
             app.State.Popups.ShowImages ? entry.Item.Preview : null, app.ArticleWebsite(entry),
             string.Join(" · ", entry.DisplaySource, entry.ReceivedAt.LocalDateTime.ToString("g", Texts.Current.Culture)))).ToArray();
         if (!rows.SequenceEqual(result))
@@ -48,7 +52,7 @@ public partial class ArticlesWindow : Window
             foreach (var row in rows.Where(row => selection.Contains(row.Notification.Identity)))
                 StoryList.SelectedItems.Add(row);
         }
-        Empty.Text = T(unreadOnly ? "NoUnread" : "NoNewItems");
+        Empty.Text = T(query.Length > 0 ? "NoSearchResults" : unreadOnly ? "NoUnread" : "NoNewItems");
         Empty.Visibility = rows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -125,6 +129,7 @@ public partial class ArticlesWindow : Window
             return;
         }
         OpenMenu.IsEnabled = CanOpen;
+        FilterSimilarMenu.IsEnabled = StoryList.SelectedItems.Count == 1;
         ReadMenu.Header = T(SelectionHasUnread ? "MarkArticleRead" : "MarkArticleUnread");
     }
 
@@ -139,6 +144,12 @@ public partial class ArticlesWindow : Window
 
     private void SetSelectedRead(object sender, RoutedEventArgs e) =>
         app.SetArticlesRead(StoryList.SelectedItems.Cast<StoryRow>().Select(row => row.Notification), SelectionHasUnread);
+
+    private void FilterSimilarClick(object sender, RoutedEventArgs e)
+    {
+        if (StoryList.SelectedItems.Count == 1 && StoryList.SelectedItem is StoryRow row)
+            app.EditGlobalFilters(this, row.Notification.Item.PublisherName ?? row.Notification.Item.Title);
+    }
 
     private void DeleteSelected(object sender, RoutedEventArgs e) =>
         app.DeleteArticles(StoryList.SelectedItems.Cast<StoryRow>().Select(row => row.Notification));

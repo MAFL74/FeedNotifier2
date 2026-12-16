@@ -9,6 +9,9 @@
   <data name="NotificationSeconds" xml:space="preserve"><value>Show notification for (seconds)</value></data>
   <data name="NotificationWidth" xml:space="preserve"><value>Notification width</value></data>
   <data name="NotificationHeight" xml:space="preserve"><value>Notification height</value></data>
+  <data name="ImageWidth" xml:space="preserve"><value>Image width (0 = auto)</value></data>
+  <data name="ImageHeight" xml:space="preserve"><value>Image height (0 = auto)</value></data>
+  <data name="ImageSizeRange" xml:space="preserve"><value>{0} must be a whole number between 0 and {1}.</value></data>
   <data name="NotificationPosition" xml:space="preserve"><value>Notification position</value></data>
   <data name="BottomRight" xml:space="preserve"><value>Bottom right</value></data>
   <data name="BottomLeft" xml:space="preserve"><value>Bottom left</value></data>
@@ -66,7 +69,7 @@
   <data name="CloseToTray" xml:space="preserve"><value>Close the window to keep running in the system tray.</value></data>
   <data name="RemovePrompt" xml:space="preserve"><value>Remove “{0}”?</value></data>
   <data name="BrowserError" xml:space="preserve"><value>Could not open the browser</value></data>
-  <data name="NotificationWindow" xml:space="preserve"><value>Simple RSS Lite – notification</value></data>
+  <data name="NotificationWindow" xml:space="preserve"><value>RSS Tray – notification</value></data>
   <data name="CloseNotification" xml:space="preserve"><value>Close notification</value></data>
   <data name="NewerItem" xml:space="preserve"><value>Newer item</value></data>
   <data name="OlderItem" xml:space="preserve"><value>Older item</value></data>
@@ -81,7 +84,7 @@
   <data name="TraySettings" xml:space="preserve"><value>Feeds and settings</value></data>
   <data name="LatestNotifications" xml:space="preserve"><value>Latest notifications</value></data>
   <data name="Exit" xml:space="preserve"><value>Exit</value></data>
-  <data name="TrayPaused" xml:space="preserve"><value>Simple RSS Lite (paused)</value></data>
+  <data name="TrayPaused" xml:space="preserve"><value>RSS Tray (paused)</value></data>
   <data name="LoadSettingsError" xml:space="preserve"><value>Could not open settings in {0}.</value></data>
   <data name="SaveSettingsError" xml:space="preserve"><value>Could not save settings. {0}</value></data>
   <data name="InvalidFeedUrl" xml:space="preserve"><value>Invalid feed URL.</value></data>
@@ -99,7 +102,7 @@
   <data name="Waiting" xml:space="preserve"><value>Waiting</value></data>
   <data name="Active" xml:space="preserve"><value>Active</value></data>
   <data name="ConfirmRemove" xml:space="preserve"><value>Remove</value></data>
-  <data name="TestWindow" xml:space="preserve"><value>Simple RSS Lite – test notification</value></data>
+  <data name="TestWindow" xml:space="preserve"><value>RSS Tray – test notification</value></data>
   <data name="Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="FollowSystem" xml:space="preserve"><value>Follow system</value></data>
   <data name="Light" xml:space="preserve"><value>Light</value></data>
@@ -114,6 +117,7 @@
   <data name="HistoryLimit" xml:space="preserve"><value>Maximum saved articles</value></data>
   <data name="HistoryLimitRange" xml:space="preserve"><value>Choose a limit between 1 and 2000 articles.</value></data>
   <data name="ShowImages" xml:space="preserve"><value>Show article images when available</value></data>
+  <data name="ShowScrollBar" xml:space="preserve"><value>Show scrollbar in notifications</value></data>
   <data name="WhileAway" xml:space="preserve"><value>While you were away</value></data>
   <data name="LatestNews" xml:space="preserve"><value>Latest news</value></data>
   <data name="ClearAll" xml:space="preserve"><value>Clear all</value></data>
@@ -131,4 +135,17 @@
   <data name="MarkAllRead" xml:space="preserve"><value>Mark all as read</value></data>
   <data name="NoNewArticles" xml:space="preserve"><value>No new articles</value></data>
   <data name="NoUnread" xml:space="preserve"><value>No unread articles</value></data>
+  <data name="GlobalFilters" xml:space="preserve"><value>Global filters</value></data>
+  <data name="UseGlobalFilters" xml:space="preserve"><value>Use global filters</value></data>
+  <data name="MuteFeed" xml:space="preserve"><value>Mute pop-ups and sounds for this feed</value></data>
+  <data name="FilterSimilar" xml:space="preserve"><value>Filter out similar articles…</value></data>
+  <data name="SearchNews" xml:space="preserve"><value>Search news</value></data>
+  <data name="NoSearchResults" xml:space="preserve"><value>No articles match the search</value></data>
+  <data name="ImportOpml" xml:space="preserve"><value>Import OPML…</value></data>
+  <data name="ExportOpml" xml:space="preserve"><value>Export OPML…</value></data>
+  <data name="OpmlImported" xml:space="preserve"><value>Feeds imported: {0}</value></data>
+  <data name="OpmlError" xml:space="preserve"><value>Could not process the OPML file. {0}</value></data>
+  <data name="InvalidOpml" xml:space="preserve"><value>The file does not contain a valid OPML feed list.</value></data>
+  <data name="PopupOpacity" xml:space="preserve"><value>Notification opacity (%)</value></data>
+  <data name="OpacityRange" xml:space="preserve"><value>Enter an opacity between 20 and 100%.</value></data>
 </root>

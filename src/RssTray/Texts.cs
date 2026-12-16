@@ -3,11 +3,11 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Resources;
 
-namespace FeedNotifier2;
+namespace RssTray;
 
 public sealed class Texts : INotifyPropertyChanged
 {
-    private static readonly ResourceManager Resources = new("FeedNotifier2.Strings", typeof(Texts).Assembly);
+    private static readonly ResourceManager Resources = new("RssTray.Strings", typeof(Texts).Assembly);
 
     public static Texts Current { get; } = new();
     internal CultureInfo Culture { get; private set; } = CultureInfo.GetCultureInfo("en-US");

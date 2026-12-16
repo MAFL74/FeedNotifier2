@@ -4,9 +4,9 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Windows.Media;
-using static FeedNotifier2.Texts;
+using static RssTray.Texts;
 
-namespace FeedNotifier2;
+namespace RssTray;
 
 internal sealed class AppState
 {
@@ -18,6 +18,8 @@ internal sealed class AppState
     public string? AccentColor { get; set; }
     public bool Paused { get; set; }
     public int HistoryLimit { get; set; } = 200;
+    public string GlobalInclude { get; set; } = "";
+    public string GlobalExclude { get; set; } = "";
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<AppearanceMode>))]
@@ -40,6 +42,8 @@ internal sealed class Subscription
     public bool Enabled { get; set; } = true;
     public string Include { get; set; } = "";
     public string Exclude { get; set; } = "";
+    public bool UseGlobalFilters { get; set; } = true;
+    public bool MuteNotifications { get; set; }
     public bool Initialized { get; set; }
     public List<string> Seen { get; set; } = [];
     public string? ETag { get; set; }
@@ -68,9 +72,13 @@ internal sealed class PopupOptions
     public int Corner { get; set; }
     public int Width { get; set; } = 380;
     public int Height { get; set; } = 220;
+    public int ImageWidth { get; set; }
+    public int ImageHeight { get; set; }
     public bool Sound { get; set; }
     public bool AlwaysOnTop { get; set; } = true;
+    public int OpacityPercent { get; set; } = 100;
     public bool ShowImages { get; set; } = true;
+    public bool ShowScrollBar { get; set; } = true;
     public int ResumeSeconds { get; set; } = 5;
     public const string DefaultFontFamily = "Segoe UI";
     public const int MinFontSize = 10;
@@ -92,9 +100,28 @@ internal sealed class StateStore
     public StateStore(string directory) => path = Path.Combine(directory, "state.json");
 
     public AppState Load() => File.Exists(path)
-        ? JsonSerializer.Deserialize<AppState>(File.ReadAllText(path), JsonOptions)
-            ?? throw new JsonException("Tom innstillingsfil.")
-        : new AppState();
+        ? Read(path) : new AppState();
+
+    public AppState LoadOrMigrate(params string[] previousDirectories)
+    {
+        if (File.Exists(path))
+            return Read(path);
+
+        foreach (var directory in previousDirectories)
+        {
+            var previousPath = Path.Combine(directory, "state.json");
+            if (!File.Exists(previousPath))
+                continue;
+            var state = Read(previousPath);
+            Save(state);
+            return state;
+        }
+        return new AppState();
+    }
+
+    private static AppState Read(string source) =>
+        JsonSerializer.Deserialize<AppState>(File.ReadAllText(source), JsonOptions)
+        ?? throw new JsonException("Tom innstillingsfil.");
 
     public void Save(AppState state)
     {

@@ -9,6 +9,9 @@
   <data name="NotificationSeconds" xml:space="preserve"><value>Vis varsel i (sekunder)</value></data>
   <data name="NotificationWidth" xml:space="preserve"><value>Varselbredde</value></data>
   <data name="NotificationHeight" xml:space="preserve"><value>Varselhøyde</value></data>
+  <data name="ImageWidth" xml:space="preserve"><value>Bildebredde (0 = auto)</value></data>
+  <data name="ImageHeight" xml:space="preserve"><value>Bildehøyde (0 = auto)</value></data>
+  <data name="ImageSizeRange" xml:space="preserve"><value>{0} må være et heltall mellom 0 og {1}.</value></data>
   <data name="NotificationPosition" xml:space="preserve"><value>Plassering av varsel</value></data>
   <data name="BottomRight" xml:space="preserve"><value>Nede til høyre</value></data>
   <data name="BottomLeft" xml:space="preserve"><value>Nede til venstre</value></data>
@@ -66,7 +69,7 @@
   <data name="CloseToTray" xml:space="preserve"><value>Lukk vinduet for å fortsette i systemfeltet.</value></data>
   <data name="RemovePrompt" xml:space="preserve"><value>Fjerne «{0}»?</value></data>
   <data name="BrowserError" xml:space="preserve"><value>Kunne ikke åpne nettleseren</value></data>
-  <data name="NotificationWindow" xml:space="preserve"><value>Simple RSS Lite – varsel</value></data>
+  <data name="NotificationWindow" xml:space="preserve"><value>RSS Tray – varsel</value></data>
   <data name="CloseNotification" xml:space="preserve"><value>Lukk varsel</value></data>
   <data name="NewerItem" xml:space="preserve"><value>Nyere innlegg</value></data>
   <data name="OlderItem" xml:space="preserve"><value>Eldre innlegg</value></data>
@@ -81,7 +84,7 @@
   <data name="TraySettings" xml:space="preserve"><value>Kilder og innstillinger</value></data>
   <data name="LatestNotifications" xml:space="preserve"><value>Siste varsler</value></data>
   <data name="Exit" xml:space="preserve"><value>Avslutt</value></data>
-  <data name="TrayPaused" xml:space="preserve"><value>Simple RSS Lite (på pause)</value></data>
+  <data name="TrayPaused" xml:space="preserve"><value>RSS Tray (på pause)</value></data>
   <data name="LoadSettingsError" xml:space="preserve"><value>Kunne ikke åpne innstillingene i {0}.</value></data>
   <data name="SaveSettingsError" xml:space="preserve"><value>Kunne ikke lagre innstillingene. {0}</value></data>
   <data name="InvalidFeedUrl" xml:space="preserve"><value>Ugyldig kildeadresse.</value></data>
@@ -99,7 +102,7 @@
   <data name="Waiting" xml:space="preserve"><value>Venter</value></data>
   <data name="Active" xml:space="preserve"><value>Aktiv</value></data>
   <data name="ConfirmRemove" xml:space="preserve"><value>Fjern</value></data>
-  <data name="TestWindow" xml:space="preserve"><value>Simple RSS Lite – testvarsel</value></data>
+  <data name="TestWindow" xml:space="preserve"><value>RSS Tray – testvarsel</value></data>
   <data name="Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="FollowSystem" xml:space="preserve"><value>Følg systemet</value></data>
   <data name="Light" xml:space="preserve"><value>Lyst</value></data>
@@ -114,6 +117,7 @@
   <data name="HistoryLimit" xml:space="preserve"><value>Maks antall lagrede saker</value></data>
   <data name="HistoryLimitRange" xml:space="preserve"><value>Velg en grense mellom 1 og 2000 saker.</value></data>
   <data name="ShowImages" xml:space="preserve"><value>Vis artikkelbilder når de finnes</value></data>
+  <data name="ShowScrollBar" xml:space="preserve"><value>Vis rullefelt i varsler</value></data>
   <data name="WhileAway" xml:space="preserve"><value>Mens du var borte</value></data>
   <data name="LatestNews" xml:space="preserve"><value>Siste nyheter</value></data>
   <data name="ClearAll" xml:space="preserve"><value>Fjern alle</value></data>
@@ -131,4 +135,17 @@
   <data name="MarkAllRead" xml:space="preserve"><value>Marker alle som lest</value></data>
   <data name="NoNewArticles" xml:space="preserve"><value>Ingen nye saker</value></data>
   <data name="NoUnread" xml:space="preserve"><value>Ingen uleste saker</value></data>
+  <data name="GlobalFilters" xml:space="preserve"><value>Globale filtre</value></data>
+  <data name="UseGlobalFilters" xml:space="preserve"><value>Bruk globale filtre</value></data>
+  <data name="MuteFeed" xml:space="preserve"><value>Sett varsler for denne kilden på pause</value></data>
+  <data name="FilterSimilar" xml:space="preserve"><value>Filtrer bort lignende saker …</value></data>
+  <data name="SearchNews" xml:space="preserve"><value>Søk i nyheter</value></data>
+  <data name="NoSearchResults" xml:space="preserve"><value>Ingen saker samsvarer med søket</value></data>
+  <data name="ImportOpml" xml:space="preserve"><value>Importer OPML …</value></data>
+  <data name="ExportOpml" xml:space="preserve"><value>Eksporter OPML …</value></data>
+  <data name="OpmlImported" xml:space="preserve"><value>Antall importerte kilder: {0}</value></data>
+  <data name="OpmlError" xml:space="preserve"><value>Kunne ikke behandle OPML-fila. {0}</value></data>
+  <data name="InvalidOpml" xml:space="preserve"><value>Fila inneholder ingen gyldig OPML-kildeliste.</value></data>
+  <data name="PopupOpacity" xml:space="preserve"><value>Opasitet for varsler (%)</value></data>
+  <data name="OpacityRange" xml:space="preserve"><value>Angi en opasitet mellom 20 og 100 %.</value></data>
 </root>

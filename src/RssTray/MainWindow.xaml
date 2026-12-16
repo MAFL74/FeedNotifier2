@@ -1,8 +1,8 @@
-<Window x:Class="FeedNotifier2.MainWindow"
+<Window x:Class="RssTray.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="clr-namespace:FeedNotifier2"
-        Title="Simple RSS Lite" Icon="{DynamicResource ThemeIcon}" Width="790" Height="495"
+        xmlns:local="clr-namespace:RssTray"
+        Title="RSS Tray" Icon="{DynamicResource ThemeIcon}" Width="790" Height="495"
         MinWidth="620" MinHeight="390" WindowStartupLocation="CenterScreen"
         Style="{StaticResource {x:Type Window}}" Closing="OnClosing">
     <Window.Resources>
@@ -82,13 +82,14 @@
         <DockPanel LastChildFill="True" Margin="0,0,0,20">
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
                 <Button x:Name="PauseButton" Click="PauseClick" Margin="0,0,8,0"/>
+                <Button Content="{Binding [GlobalFilters], Source={x:Static local:Texts.Current}}" Click="GlobalFiltersClick" Margin="0,0,8,0"/>
                 <Button Content="{Binding [Settings], Source={x:Static local:Texts.Current}}" Click="SettingsClick"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal">
                 <Image Source="{DynamicResource ThemeIcon}" Width="38" Height="38" Margin="0,0,12,0"
                        RenderOptions.BitmapScalingMode="HighQuality"/>
                 <StackPanel>
-                    <TextBlock Text="Simple RSS Lite" FontSize="25" FontWeight="SemiBold"/>
+                    <TextBlock Text="RSS Tray" FontSize="25" FontWeight="SemiBold"/>
                     <TextBlock x:Name="Overview" Foreground="{DynamicResource Muted}"/>
                 </StackPanel>
             </StackPanel>
@@ -96,6 +97,14 @@
 
         <DockPanel Grid.Row="1" Margin="0,0,0,8">
             <StackPanel x:Name="FeedActions" Orientation="Horizontal" DockPanel.Dock="Right">
+                <Button Content="OPML" Click="OpmlClick" Margin="0,0,6,0">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="{Binding [ImportOpml], Source={x:Static local:Texts.Current}}" Click="ImportOpmlClick"/>
+                            <MenuItem Header="{Binding [ExportOpml], Source={x:Static local:Texts.Current}}" Click="ExportOpmlClick"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
                 <Button Content="{Binding [AddFeedButton], Source={x:Static local:Texts.Current}}" Style="{StaticResource PrimaryButton}" Click="AddClick" Margin="0,0,6,0"/>
                 <Button x:Name="CheckButton" Content="{Binding [CheckNow], Source={x:Static local:Texts.Current}}" Click="CheckClick"/>
             </StackPanel>

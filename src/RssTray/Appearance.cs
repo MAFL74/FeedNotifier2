@@ -7,7 +7,7 @@ using Microsoft.Win32;
 using Drawing = System.Drawing;
 using Forms = System.Windows.Forms;
 
-namespace FeedNotifier2;
+namespace RssTray;
 
 internal sealed class Appearance(App app)
 {
@@ -71,13 +71,13 @@ internal sealed class Appearance(App app)
 
         if (themeChanged)
         {
-            var address = new Uri($"pack://application:,,,/FeedNotifier2;component/{IconName}", UriKind.Absolute);
+            var address = new Uri($"pack://application:,,,/RssTray;component/{IconName}", UriKind.Absolute);
             app.Resources["ThemeIcon"] = BitmapFrame.Create(address);
         }
         ApplyTray(app.TrayMenu);
     }
 
-    private string IconName => lastDark == true ? "FeedNotifier.Dark.ico" : "FeedNotifier.ico";
+    private string IconName => lastDark == true ? "RssTray.Dark.ico" : "RssTray.ico";
 
     internal void ApplyTray(Forms.ContextMenuStrip? menu)
     {

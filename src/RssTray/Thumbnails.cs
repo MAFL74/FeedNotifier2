@@ -12,7 +12,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 
-namespace FeedNotifier2;
+namespace RssTray;
 
 internal sealed class ThumbnailCache : IDisposable
 {

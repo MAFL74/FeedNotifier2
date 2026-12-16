@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $compilerPath = (Resolve-Path -LiteralPath $Compiler).Path
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$project = Join-Path $repoRoot 'src/FeedNotifier2/FeedNotifier2.csproj'
+$project = Join-Path $repoRoot 'src/RssTray/RssTray.csproj'
 $version = dotnet msbuild $project -nologo -getProperty:Version
 if ($LASTEXITCODE -ne 0 -or $version -notmatch '^\d+\.\d+\.\d+$') {
     throw 'Could not determine the application version.'
@@ -36,11 +36,11 @@ foreach ($pack in $runtimePacks) {
     }
 }
 
-$scriptPath = Join-Path $PSScriptRoot 'FeedNotifier2.iss'
+$scriptPath = Join-Path $PSScriptRoot 'RssTray.iss'
 & $compilerPath "/DAppVersion=$version" "/DPublishDir=$publishDir" "/DReleaseDir=$releaseDir" $scriptPath
 if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
 
-$setup = Join-Path $releaseDir "SimpleRSSLite-$version-win-x64-Setup.exe"
+$setup = Join-Path $releaseDir "RssTray-$version-win-x64-Setup.exe"
 $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
 "$hash  $(Split-Path -Leaf $setup)" | Set-Content -LiteralPath "$setup.sha256" -Encoding ascii
 Write-Output $setup

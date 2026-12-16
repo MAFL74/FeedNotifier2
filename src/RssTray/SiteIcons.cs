@@ -14,7 +14,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace FeedNotifier2;
+namespace RssTray;
 
 internal sealed class SiteIconCache(string directory, CancellationToken stopping) : IDisposable
 {

@@ -5,17 +5,17 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
-    <Version>0.4.6</Version>
-    <AssemblyName>FeedNotifier2</AssemblyName>
-    <ApplicationIcon>FeedNotifier.ico</ApplicationIcon>
-    <Product>Simple RSS Lite</Product>
-    <AssemblyTitle>Simple RSS Lite</AssemblyTitle>
+    <Version>0.5.2</Version>
+    <AssemblyName>RssTray</AssemblyName>
+    <ApplicationIcon>RssTray.ico</ApplicationIcon>
+    <Product>RSS Tray</Product>
+    <AssemblyTitle>RSS Tray</AssemblyTitle>
     <Company>Mads Falch Larsen</Company>
-    <Description>Simple RSS Lite</Description>
+    <Description>RSS Tray</Description>
     <Copyright>Copyright © 2026 Mads Falch Larsen</Copyright>
   </PropertyGroup>
   <ItemGroup>
-    <Resource Include="FeedNotifier.ico" />
-    <Resource Include="FeedNotifier.Dark.ico" />
+    <Resource Include="RssTray.ico" />
+    <Resource Include="RssTray.Dark.ico" />
   </ItemGroup>
 </Project>

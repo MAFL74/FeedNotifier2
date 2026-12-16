@@ -1,7 +1,9 @@
-#define AppName "Simple RSS Lite"
-#define AppExe "FeedNotifier2.exe"
-#define AppSite "https://github.com/MAFL74/SimpleRSSLite"
+#define AppName "RSS Tray"
+#define AppExe "RssTray.exe"
+#define AppSite "https://github.com/MAFL74/RSSTray"
 #define StartupKey "Software\Microsoft\Windows\CurrentVersion\Run"
+#define StartupValue "RssTray"
+#define LegacyStartupValue "FeedNotifier2"
 
 [Setup]
 AppId=MAFL74.FeedNotifier2
@@ -20,7 +22,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
-SetupIconFile=..\src\FeedNotifier2\FeedNotifier.ico
+SetupIconFile=..\src\RssTray\RssTray.ico
 UninstallDisplayIcon={app}\{#AppExe}
 Compression=lzma2
 SolidCompression=yes
@@ -28,7 +30,7 @@ WizardStyle=modern
 CloseApplications=yes
 RestartApplications=no
 OutputDir={#ReleaseDir}
-OutputBaseFilename=SimpleRSSLite-{#AppVersion}-win-x64-Setup
+OutputBaseFilename=RssTray-{#AppVersion}-win-x64-Setup
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -45,6 +47,8 @@ Source: "{#PublishDir}\*.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 Type: files; Name: "{app}\licenses\FeedNotifier-original-BSD-3-Clause.txt"
 Type: files; Name: "{autoprograms}\Feed Notifier 2.lnk"
 Type: files; Name: "{autodesktop}\Feed Notifier 2.lnk"
+Type: files; Name: "{autoprograms}\Simple RSS Lite.lnk"
+Type: files; Name: "{autodesktop}\Simple RSS Lite.lnk"
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"
@@ -54,14 +58,28 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app
 Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+procedure RegisterExtraCloseApplicationsResources;
+var
+  OldExe: String;
+begin
+  OldExe := ExpandConstant('{app}\FeedNotifier2.exe');
+  if FileExists(OldExe) then
+    RegisterExtraCloseApplicationsResource(False, OldExe);
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   StartupCommand: String;
 begin
   if CurStep = ssPostInstall then
-    if RegQueryStringValue(HKCU, '{#StartupKey}', 'FeedNotifier2', StartupCommand) then
-      RegWriteStringValue(HKCU, '{#StartupKey}', 'FeedNotifier2',
-        '"' + ExpandConstant('{app}\{#AppExe}') + '" --background');
+  begin
+    if RegQueryStringValue(HKCU, '{#StartupKey}', '{#StartupValue}', StartupCommand) or
+       RegQueryStringValue(HKCU, '{#StartupKey}', '{#LegacyStartupValue}', StartupCommand) then
+      if RegWriteStringValue(HKCU, '{#StartupKey}', '{#StartupValue}',
+        '"' + ExpandConstant('{app}\{#AppExe}') + '" --background') then
+        RegDeleteValue(HKCU, '{#StartupKey}', '{#LegacyStartupValue}');
+    DeleteFile(ExpandConstant('{app}\FeedNotifier2.exe'));
+  end;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
@@ -69,7 +87,7 @@ var
   StartupCommand: String;
 begin
   if CurUninstallStep = usPostUninstall then
-    if RegQueryStringValue(HKCU, '{#StartupKey}', 'FeedNotifier2', StartupCommand) then
+    if RegQueryStringValue(HKCU, '{#StartupKey}', '{#StartupValue}', StartupCommand) then
       if CompareText(StartupCommand, '"' + ExpandConstant('{app}\{#AppExe}') + '" --background') = 0 then
-        RegDeleteValue(HKCU, '{#StartupKey}', 'FeedNotifier2');
+        RegDeleteValue(HKCU, '{#StartupKey}', '{#StartupValue}');
 end;

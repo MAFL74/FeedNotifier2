@@ -1,10 +1,25 @@
-<Window x:Class="FeedNotifier2.NotificationWindow"
+<Window x:Class="RssTray.NotificationWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="clr-namespace:FeedNotifier2"
+        xmlns:local="clr-namespace:RssTray"
         Title="{Binding [NotificationWindow], Source={x:Static local:Texts.Current}}" WindowStyle="None" ResizeMode="NoResize"
         ShowActivated="False" ShowInTaskbar="False" AllowsTransparency="True"
         Style="{StaticResource {x:Type Window}}" Background="Transparent">
+    <Window.Resources>
+        <Style x:Key="ArticleLink" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
     <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource AccentInk}" BorderThickness="1" CornerRadius="10" Padding="14">
         <Grid>
             <Grid.RowDefinitions>
@@ -30,19 +45,20 @@
                        Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,6" Visibility="Collapsed"/>
             <TextBlock x:Name="EmptyMessage" Grid.Row="2" Text="{Binding [NoNewArticles], Source={x:Static local:Texts.Current}}"
                        Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Visibility="Collapsed"/>
-            <ScrollViewer x:Name="ArticleScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <Button x:Name="Article" Click="ArticleClick" Padding="0">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border Background="Transparent">
-                                <ContentPresenter/>
-                            </Border>
-                        </ControlTemplate>
-                    </Button.Template>
-                    <DockPanel>
-                        <local:ArticleThumbnail x:Name="Thumbnail" Width="100" Height="86" Stretch="Uniform"
-                                                DockPanel.Dock="Left" Margin="0,0,11,0" VerticalAlignment="Top"/>
-                        <StackPanel>
+            <DockPanel x:Name="ArticleContent" Grid.Row="2" SizeChanged="ArticleSizeChanged">
+                <Grid x:Name="ThumbnailFrame" DockPanel.Dock="Left" Margin="0,0,11,0" ClipToBounds="True" VerticalAlignment="Top"
+                      Visibility="{Binding Visibility, ElementName=Thumbnail}">
+                    <Button Click="ArticleClick" Style="{StaticResource ArticleLink}" Focusable="False"
+                            IsEnabled="{Binding IsEnabled, ElementName=Article}" Cursor="{Binding Cursor, ElementName=Article}"
+                            AutomationProperties.Name="{Binding Text, ElementName=Headline}">
+                        <Image x:Name="Thumbnail" Stretch="UniformToFill" Visibility="Collapsed"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Button>
+                </Grid>
+                <ScrollViewer x:Name="ArticleScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Button x:Name="Article" Click="ArticleClick" Style="{StaticResource ArticleLink}">
+                        <StackPanel x:Name="ArticleText">
                             <TextBlock x:Name="Headline" Foreground="{DynamicResource Ink}" FontSize="18" FontWeight="SemiBold"
                                        TextWrapping="Wrap"/>
                             <TextBlock x:Name="Metadata" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,5,0,0"
@@ -50,9 +66,9 @@
                             <TextBlock x:Name="Summary" TextWrapping="Wrap"
                                        Foreground="{DynamicResource Muted}" Margin="0,6,0,0"/>
                         </StackPanel>
-                    </DockPanel>
-                </Button>
-            </ScrollViewer>
+                    </Button>
+                </ScrollViewer>
+            </DockPanel>
         </Grid>
     </Border>
 </Window>

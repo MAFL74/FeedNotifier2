@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
 
-namespace FeedNotifier2;
+namespace RssTray;
 
 public sealed record ThumbnailSource(string? ImageUrl, string? ArticleUrl, string? PublisherUrl, string? PublisherName, string Title)
 {

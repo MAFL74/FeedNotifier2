@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
 
-namespace FeedNotifier2;
+namespace RssTray;
 
 internal record FeedItem(string Key, string Title, string? Link, string Author, string Summary, DateTimeOffset? Published,
     string? ImageUrl = null, string? PublisherUrl = null, string? PublisherName = null)
@@ -60,7 +60,7 @@ internal sealed class FeedReader : IDisposable
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(20));
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.UserAgent.ParseAdd($"FeedNotifier2/{BuildInfo.Version}");
+        request.Headers.UserAgent.ParseAdd($"RssTray/{BuildInfo.Version}");
         request.Headers.Accept.ParseAdd("application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.2");
         if (etag is not null)
             request.Headers.TryAddWithoutValidation("If-None-Match", etag);
