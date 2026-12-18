@@ -66,14 +66,30 @@ internal sealed record Notification(Guid FeedId, string Source, FeedItem Item, D
     [JsonIgnore] public (Guid Feed, string Key) Identity => (FeedId, Item.Key);
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<PopupMode>))]
+internal enum PopupMode
+{
+    Standard,
+    Minimal,
+    Limited,
+    Extended
+}
+
 internal sealed class PopupOptions
 {
     public int Seconds { get; set; } = 10;
     public int Corner { get; set; }
+    public int VerticalOffset { get; set; }
     public int Width { get; set; } = 380;
     public int Height { get; set; } = 220;
     public int ImageWidth { get; set; }
     public int ImageHeight { get; set; }
+    public int TextWidth { get; set; }
+    public int TextHeight { get; set; }
+    public PopupMode Mode { get; set; }
+    public bool MagnifyOnHover { get; set; }
+    public int HoverMagnificationPercent { get; set; } = 20;
+    public const int MaxHoverMagnification = 100;
     public bool Sound { get; set; }
     public bool AlwaysOnTop { get; set; } = true;
     public int OpacityPercent { get; set; } = 100;

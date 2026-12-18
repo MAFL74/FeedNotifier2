@@ -24,6 +24,10 @@ public partial class NotificationWindow : Window
     private int index;
     private bool emptyNotice;
     private bool pointerOver;
+    private bool LeftCorner => options.Corner is 1 or 3;
+    private bool TopCorner => options.Corner is 2 or 3;
+    private bool IsExpanded => !EditingLayout && (pointerOver || options.Mode == PopupMode.Extended);
+    private bool ShowsArticleImage => options.ShowImages && options.Mode is not (PopupMode.Minimal or PopupMode.Limited);
     private readonly ImageSource? sampleImage;
     private CancellationTokenSource? pendingImage;
     private Notification? presented;
@@ -73,14 +77,17 @@ public partial class NotificationWindow : Window
         };
         MouseEnter += (_, _) =>
         {
-            if (pointerOver)
+            if (EditingLayout || pointerOver)
                 return;
             pointerOver = true;
             timeout.Stop();
             hoverCheck.Start();
-            ExpandForReading();
+            ApplyTypography();
+            ResizeArticle();
+            FitReadingHeight();
         };
         hoverCheck.Tick += (_, _) => CheckHover();
+        // ScrollChanged corrects overflow after layout. The old viewport may still belong to the previous story.
         ArticleScroll.ScrollChanged += (_, _) => ExpandForReading();
         SizeChanged += (_, _) => Position();
         Closed += (_, _) =>
@@ -101,18 +108,25 @@ public partial class NotificationWindow : Window
 
     internal void ApplyOptions(PopupOptions settings)
     {
+        var previouslyShowedImages = ShowsArticleImage;
         options = settings;
         Article.FontFamily = options.ArticleFont;
-        Headline.FontSize = options.ArticleHeadlineSize;
-        Metadata.FontSize = Summary.FontSize = options.ArticleBodySize;
+        ApplyTypography();
         ArticleScroll.VerticalScrollBarVisibility = options.ShowScrollBar ? ScrollBarVisibility.Auto : ScrollBarVisibility.Hidden;
         ArticleText.Margin = new Thickness(0, 0, options.ShowScrollBar ? 12 : 0, 0);
         Topmost = options.AlwaysOnTop;
         Opacity = Math.Clamp(options.OpacityPercent, 20, 100) / 100.0;
         SizePopup();
-        ResizeThumbnail();
-        SetDuration();
+        ApplyContentVisibility();
         UpdateImageVisibility();
+        ResizeArticle();
+        SetDuration();
+        if (presented is not null)
+        {
+            FitReadingHeight();
+            if (!previouslyShowedImages && ShowsArticleImage && Thumbnail.Source is null && pendingImage is null)
+                PresentArticle();
+        }
     }
 
     private void SizePopup()
@@ -145,7 +159,11 @@ public partial class NotificationWindow : Window
         outsideSince = null;
         pointerOver = false;
         hoverCheck.Stop();
-        SizePopup();
+        ApplyTypography();
+        if (options.Mode != PopupMode.Extended)
+            SizePopup();
+        ResizeArticle();
+        FitReadingHeight();
         if (deferredArrival is { } arrival)
         {
             deferredArrival = null;
@@ -155,11 +173,11 @@ public partial class NotificationWindow : Window
             timeout.Start();
     }
 
-    private void ArticleSizeChanged(object sender, SizeChangedEventArgs e) => ResizeThumbnail();
+    private void ArticleSizeChanged(object sender, SizeChangedEventArgs e) => ResizeArticle();
 
     private void ExpandForReading()
     {
-        if (!pointerOver || !IsVisible || emptyNotice || ArticleScroll.ViewportHeight <= 0)
+        if (!IsExpanded || !IsVisible || emptyNotice || ArticleScroll.ViewportHeight <= 0)
             return;
         var maxHeight = SystemParameters.WorkArea.Height - 28;
         var target = Math.Min(maxHeight, ActualHeight + Math.Ceiling(ArticleScroll.ScrollableHeight));
@@ -170,16 +188,90 @@ public partial class NotificationWindow : Window
         }
     }
 
-    private void ResizeThumbnail()
+    private double ImageWidthLimit(double availableWidth)
     {
         const double minimumTextWidth = 120;
-        var availableWidth = ArticleContent.ActualWidth;
-        var maxWidth = Math.Max(0, availableWidth - ThumbnailFrame.Margin.Right - minimumTextWidth);
+        return Math.Max(0, availableWidth - ThumbnailFrame.Margin.Right - minimumTextWidth);
+    }
+
+    private double ImageWidthFor(double availableWidth)
+    {
+        var maxWidth = ImageWidthLimit(availableWidth);
         var preferredWidth = options.ImageWidth > 0 ? options.ImageWidth : Math.Round(availableWidth / 4);
-        ThumbnailFrame.Width = Math.Min(preferredWidth, maxWidth);
+        return Math.Min(preferredWidth, maxWidth);
+    }
+
+    private double TextWidthLimit(double availableWidth)
+    {
+        var imageSpace = Thumbnail.Visibility == Visibility.Visible
+            ? ImageWidthFor(availableWidth) + ThumbnailFrame.Margin.Right : 0;
+        return Math.Max(0, availableWidth - imageSpace);
+    }
+
+    // Reclaim the image column when an illustrated layout has no thumbnail.
+    // Intentionally text-only modes still honor their custom width.
+    private bool FixedTextWidth => options.TextWidth > 0 &&
+        (!ShowsArticleImage || Thumbnail.Visibility == Visibility.Visible);
+
+    private double AvailableTextWidth(double availableWidth)
+    {
+        var remainder = TextWidthLimit(availableWidth);
+        return FixedTextWidth ? Math.Min(options.TextWidth, remainder) : remainder;
+    }
+
+    private void ResizeArticle()
+    {
+        var availableWidth = ArticleContent.ActualWidth;
+        ThumbnailFrame.Width = ImageWidthFor(availableWidth);
 
         var availableHeight = ArticleContent.ActualHeight;
         ThumbnailFrame.Height = options.ImageHeight > 0 ? Math.Min(options.ImageHeight, availableHeight) : availableHeight;
+        ArticleScroll.Width = FixedTextWidth ? AvailableTextWidth(availableWidth) : double.NaN;
+        ArticleScroll.HorizontalAlignment = !FixedTextWidth ? HorizontalAlignment.Stretch
+            : LeftCorner ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        var fixedHeight = options.TextHeight > 0 && !IsExpanded;
+        ArticleScroll.Height = fixedHeight ? Math.Min(options.TextHeight, availableHeight) : double.NaN;
+        ArticleScroll.VerticalAlignment = fixedHeight ? VerticalAlignment.Top : VerticalAlignment.Stretch;
+    }
+
+    private void ApplyTypography()
+    {
+        var scale = pointerOver && options.MagnifyOnHover
+            ? 1 + Math.Clamp(options.HoverMagnificationPercent, 0, PopupOptions.MaxHoverMagnification) / 100.0
+            : 1;
+        Headline.FontSize = options.ArticleHeadlineSize * scale;
+        Metadata.FontSize = Summary.FontSize = options.ArticleBodySize * scale;
+    }
+
+    private void ApplyContentVisibility()
+    {
+        var minimal = options.Mode == PopupMode.Minimal;
+        Metadata.Visibility = minimal ? Visibility.Collapsed : Visibility.Visible;
+        Summary.Visibility = !minimal && Summary.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void FitReadingHeight()
+    {
+        if (EditingLayout || emptyNotice || presented is null || (!IsExpanded && options.Mode != PopupMode.Minimal))
+            return;
+        // Measure with the same content width as the popup, before displaying a new article.
+        const double chrome = 30;
+        var insideWidth = Math.Max(1, Width - chrome);
+        var unconstrained = new Size(insideWidth, double.PositiveInfinity);
+        PopupHeader.Measure(unconstrained);
+        RecapLabel.Measure(unconstrained);
+        // A new story can arrive before WPF propagates the changed text measurements.
+        ArticleText.InvalidateMeasure();
+        ArticleText.Measure(new Size(Math.Max(1, AvailableTextWidth(insideWidth)), double.PositiveInfinity));
+        var textHeight = ArticleText.DesiredSize.Height;
+        if (!IsExpanded && options.TextHeight > 0)
+            textHeight = Math.Min(textHeight, options.TextHeight);
+        var needed = Math.Ceiling(chrome + PopupHeader.DesiredSize.Height + RecapLabel.DesiredSize.Height + textHeight);
+        var baseHeight = Math.Clamp(options.Height, 160, 480);
+        var target = options.Mode == PopupMode.Minimal && !pointerOver
+            ? Math.Min(baseHeight, needed) : Math.Max(baseHeight, needed);
+        Height = Math.Min(target, SystemParameters.WorkArea.Height - 28);
+        Position();
     }
 
     internal void ShowEmptyNotice()
@@ -236,8 +328,9 @@ public partial class NotificationWindow : Window
     {
         var area = SystemParameters.WorkArea;
         const int inset = 14;
-        Left = (options.Corner is 1 or 3 ? area.Left + inset : area.Right - Width - inset);
-        Top = (options.Corner is 2 or 3 ? area.Top + inset : area.Bottom - Height - inset);
+        var offset = Math.Clamp(options.VerticalOffset, 0, Math.Max(0, area.Height - Height - 2 * inset));
+        Left = LeftCorner ? area.Left + inset : area.Right - Width - inset;
+        Top = TopCorner ? area.Top + inset + offset : area.Bottom - Height - inset - offset;
     }
 
     private void Display()
@@ -260,7 +353,7 @@ public partial class NotificationWindow : Window
         Metadata.Text = string.Join(" · ", new[] { item.Author, Age(item.Published ?? notification.ReceivedAt) }
             .Where(value => !string.IsNullOrWhiteSpace(value)));
         Summary.Text = item.Summary;
-        Summary.Visibility = item.Summary.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ApplyContentVisibility();
         UpdateNavigation();
         Article.IsEnabled = item.Link is not null;
         Article.Cursor = item.Link is null ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.Hand;
@@ -275,7 +368,7 @@ public partial class NotificationWindow : Window
     }
 
     private void UpdateImageVisibility() =>
-        Thumbnail.Visibility = options.ShowImages && Thumbnail.Source is not null ? Visibility.Visible : Visibility.Collapsed;
+        Thumbnail.Visibility = ShowsArticleImage && Thumbnail.Source is not null ? Visibility.Visible : Visibility.Collapsed;
 
     private void CancelPresentation()
     {
@@ -290,7 +383,7 @@ public partial class NotificationWindow : Window
         timeout.Stop();
         var notification = notifications[index];
         var image = sampleImage;
-        if (options.ShowImages && image is null && notification.Item.Preview is { } source && Application.Current is App app)
+        if (ShowsArticleImage && image is null && notification.Item.Preview is { } source && Application.Current is App app)
         {
             using var loading = new CancellationTokenSource();
             pendingImage = loading;
@@ -320,6 +413,8 @@ public partial class NotificationWindow : Window
         if (resize)
             SizePopup();
         Display();
+        ResizeArticle();
+        FitReadingHeight();
         ShowAndStartTimer();
         var callback = onPresented;
         onPresented = null;
@@ -334,10 +429,8 @@ public partial class NotificationWindow : Window
             Show();
         timeout.Stop();
         SetDuration();
-        if (!pointerOver)
+        if (!pointerOver && !EditingLayout)
             timeout.Start();
-        else
-            ExpandForReading();
     }
 
     private static string Age(DateTimeOffset published)

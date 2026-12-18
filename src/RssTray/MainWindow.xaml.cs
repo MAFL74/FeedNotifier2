@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private readonly App app;
     private bool historyVisible;
     private string? saveError;
+    private SettingsDialog? settingsDialog;
     private Subscription? SelectedFeed => FeedList.SelectedItem as Subscription;
     private Notification? SelectedNotification => (HistoryList.SelectedItem as HistoryRow)?.Notification;
 
@@ -124,12 +125,28 @@ public partial class MainWindow : Window
         app.Save();
     }
 
-    private void SettingsClick(object sender, RoutedEventArgs e)
+    internal void ShowSettings()
     {
-        var dialog = new SettingsDialog(app) { Owner = this };
-        if (dialog.ShowDialog() == true && dialog.Result is { } selection)
-            app.ApplySettings(selection);
+        if (settingsDialog is not null)
+        {
+            settingsDialog.Activate();
+            return;
+        }
+        var dialog = new SettingsDialog(app);
+        if (IsVisible && WindowState != WindowState.Minimized)
+            dialog.Owner = this;
+        else
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        settingsDialog = dialog;
+        try
+        {
+            if (dialog.ShowDialog() == true && dialog.Result is { } selection)
+                app.ApplySettings(selection);
+        }
+        finally { settingsDialog = null; }
     }
+
+    private void SettingsClick(object sender, RoutedEventArgs e) => ShowSettings();
 
     internal static bool OpenLink(string? link)
     {

@@ -23,7 +23,7 @@
   <data name="WindowsStartup" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="TestNotification" xml:space="preserve"><value>Test notification</value></data>
   <data name="TestTitle" xml:space="preserve"><value>Your notifications are working</value></data>
-  <data name="TestSummary" xml:space="preserve"><value>New items from your feeds will appear here.</value></data>
+  <data name="TestSummary" xml:space="preserve"><value>New items from your feeds will appear here. This sample lets you see how a longer article wraps when you change the size of the notification, image or text area. Hover over the notification to read the full description and try your preferred font magnification. Move the pointer away to return to your chosen layout.</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
   <data name="DurationRange" xml:space="preserve"><value>Choose a duration between 2 and 120 seconds.</value></data>
@@ -81,7 +81,7 @@
   <data name="DaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
   <data name="Untitled" xml:space="preserve"><value>Untitled</value></data>
   <data name="TrayAddFeed" xml:space="preserve"><value>Add feed …</value></data>
-  <data name="TraySettings" xml:space="preserve"><value>Feeds and settings</value></data>
+  <data name="TraySettings" xml:space="preserve"><value>Feeds</value></data>
   <data name="LatestNotifications" xml:space="preserve"><value>Latest notifications</value></data>
   <data name="Exit" xml:space="preserve"><value>Exit</value></data>
   <data name="TrayPaused" xml:space="preserve"><value>RSS Tray (paused)</value></data>
@@ -148,4 +148,30 @@
   <data name="InvalidOpml" xml:space="preserve"><value>The file does not contain a valid OPML feed list.</value></data>
   <data name="PopupOpacity" xml:space="preserve"><value>Notification opacity (%)</value></data>
   <data name="OpacityRange" xml:space="preserve"><value>Enter an opacity between 20 and 100%.</value></data>
+  <data name="GeneralTab" xml:space="preserve"><value>General</value></data>
+  <data name="PopupTab" xml:space="preserve"><value>Notifications</value></data>
+  <data name="DimensionsTab" xml:space="preserve"><value>Dimensions</value></data>
+  <data name="FontsTab" xml:space="preserve"><value>Fonts</value></data>
+  <data name="PopupMode" xml:space="preserve"><value>Popup mode</value></data>
+  <data name="ModeMinimal" xml:space="preserve"><value>Minimal</value></data>
+  <data name="ModeLimited" xml:space="preserve"><value>Limited</value></data>
+  <data name="ModeStandard" xml:space="preserve"><value>Standard</value></data>
+  <data name="ModeExtended" xml:space="preserve"><value>Extended</value></data>
+  <data name="PopupModeHint" xml:space="preserve"><value>Minimal shows the headline. Limited adds text. Standard adds images. Extended shows the full text within the screen.</value></data>
+  <data name="DurationShort" xml:space="preserve"><value>Duration (seconds)</value></data>
+  <data name="ResumeShort" xml:space="preserve"><value>Recap (seconds)</value></data>
+  <data name="TextWidth" xml:space="preserve"><value>Text width (0 = auto)</value></data>
+  <data name="TextHeight" xml:space="preserve"><value>Text height (0 = auto)</value></data>
+  <data name="TextSizeHint" xml:space="preserve"><value>With images enabled in Standard or Extended mode, stories without an image use the full width. Hover and Extended mode can expand the text height.</value></data>
+  <data name="TextSizeRange" xml:space="preserve"><value>{0} must be 0 (auto) or between {1} and {2}.</value></data>
+  <data name="MagnifyHover" xml:space="preserve"><value>Magnify while hovering</value></data>
+  <data name="MagnificationPercent" xml:space="preserve"><value>Increase font size (%)</value></data>
+  <data name="MagnificationRange" xml:space="preserve"><value>Enter a percentage between 0 and {0}.</value></data>
+  <data name="VerticalOffset" xml:space="preserve"><value>Vertical offset</value></data>
+  <data name="EditLayout" xml:space="preserve"><value>Adjust layout</value></data>
+  <data name="LayoutHint" xml:space="preserve"><value>Drag the header up or down. Drag the corner handles to resize the notification, image and text. Press Enter to preview your changes. Test notification shows the normal behavior.</value></data>
+  <data name="OffsetRange" xml:space="preserve"><value>Enter an offset from 0 to 10000.</value></data>
+  <data name="ResizePopup" xml:space="preserve"><value>Resize notification</value></data>
+  <data name="ResizeImage" xml:space="preserve"><value>Resize image</value></data>
+  <data name="ResizeText" xml:space="preserve"><value>Resize text area</value></data>
 </root>

@@ -131,6 +131,7 @@ public partial class App : Application
             dashboard.EditFeed(null);
         });
         AddMenuItem(menu, "TraySettings", ShowDashboard);
+        AddMenuItem(menu, "Settings", dashboard.ShowSettings);
         AddMenuItem(menu, "LatestNotifications", ShowHistory);
         menu.Items.Add(new Forms.ToolStripSeparator());
         checkMenu = AddMenuItem(menu, "CheckNow", () => CheckFeeds(force: true));

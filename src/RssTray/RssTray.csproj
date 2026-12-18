@@ -5,7 +5,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
-    <Version>0.5.2</Version>
+    <Version>0.5.5</Version>
     <AssemblyName>RssTray</AssemblyName>
     <ApplicationIcon>RssTray.ico</ApplicationIcon>
     <Product>RSS Tray</Product>

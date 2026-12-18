@@ -6,6 +6,13 @@
         ShowActivated="False" ShowInTaskbar="False" AllowsTransparency="True"
         Style="{StaticResource {x:Type Window}}" Background="Transparent">
     <Window.Resources>
+        <ControlTemplate x:Key="LayoutGrip" TargetType="Thumb">
+            <Border Background="{DynamicResource AccentInk}" BorderBrush="{DynamicResource Surface}"
+                    BorderThickness="1" CornerRadius="4" Margin="1"/>
+        </ControlTemplate>
+        <ControlTemplate x:Key="MoveGrip" TargetType="Thumb">
+            <Border Background="Transparent"/>
+        </ControlTemplate>
         <Style x:Key="ArticleLink" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Padding" Value="0"/>
             <Setter Property="MinHeight" Value="0"/>
@@ -27,7 +34,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <DockPanel Margin="0,0,0,9">
+            <DockPanel x:Name="PopupHeader" Margin="0,0,0,9">
                 <Button Content="×" AutomationProperties.Name="{Binding [CloseNotification], Source={x:Static local:Texts.Current}}"
                         DockPanel.Dock="Right" MinHeight="26" Width="28" Padding="0" Click="CloseClick"/>
                 <StackPanel x:Name="Navigation" DockPanel.Dock="Right" Orientation="Horizontal" Margin="5,0,9,0">
